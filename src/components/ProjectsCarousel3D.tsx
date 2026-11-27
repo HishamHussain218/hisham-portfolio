@@ -7,23 +7,69 @@ import { PROJECTS, UI_COPY } from '../data/portfolioData';
 import type { ProjectData } from '../types/portfolio';
 import { RequestToViewModal } from './RequestToViewModal';
 
-const PROJECT_IMAGES: Record<string, string> = {
-  'fi-el-sekka': '/projects/fi-el-sekka.jpg',
-  foubee: '/projects/foubee.jpg',
-  foxus: '/projects/foxus.jpg',
-  tamayyoz: '/projects/tamayyoz.jpg',
-  'b2-souq': '/projects/b2-souq.png',
+interface ProjectTextureSpec {
+  kind: 'mobile' | 'desktop';
+  screens: [string, string, string];
+  glowPrimary: string;
+  glowSecondary: string;
+  bgTop: string;
+  bgBottom: string;
+}
+
+const PROJECT_SPECS: Record<string, ProjectTextureSpec> = {
+  'fi-el-sekka': {
+    kind: 'mobile',
+    screens: ['/projects/fi-el-sekka/1.jpg', '/projects/fi-el-sekka/2.jpg', '/projects/fi-el-sekka/3.jpg'],
+    glowPrimary: 'rgba(217, 249, 43, 0.22)',
+    glowSecondary: 'rgba(246, 159, 51, 0.14)',
+    bgTop: '#12160c',
+    bgBottom: '#060708',
+  },
+  foubee: {
+    kind: 'mobile',
+    screens: ['/projects/foubee/1.jpg', '/projects/foubee/2.jpg', '/projects/foubee/3.jpg'],
+    glowPrimary: 'rgba(37, 99, 235, 0.28)',
+    glowSecondary: 'rgba(249, 115, 22, 0.18)',
+    bgTop: '#0b1428',
+    bgBottom: '#06080f',
+  },
+  foxus: {
+    kind: 'mobile',
+    screens: ['/projects/foxus/1.jpg', '/projects/foxus/2.jpg', '/projects/foxus/3.jpg'],
+    glowPrimary: 'rgba(249, 115, 22, 0.26)',
+    glowSecondary: 'rgba(59, 130, 246, 0.16)',
+    bgTop: '#1b1009',
+    bgBottom: '#08070a',
+  },
+  tamayyoz: {
+    kind: 'desktop',
+    screens: ['/projects/tamayyoz/1.jpg', '/projects/tamayyoz/2.jpg', '/projects/tamayyoz/3.jpg'],
+    glowPrimary: 'rgba(250, 204, 21, 0.22)',
+    glowSecondary: 'rgba(246, 159, 51, 0.15)',
+    bgTop: '#19160a',
+    bgBottom: '#070709',
+  },
+  'b2-souq': {
+    kind: 'desktop',
+    screens: ['/projects/b2-souq/1.png', '/projects/b2-souq/2.png', '/projects/b2-souq/3.png'],
+    glowPrimary: 'rgba(29, 78, 216, 0.28)',
+    glowSecondary: 'rgba(250, 204, 21, 0.16)',
+    bgTop: '#0a1226',
+    bgBottom: '#06080e',
+  },
 };
 
+// World-space concave cylinder warp: every card bends continuously along one shared cylinder
 const VERTEX_SHADER = `
   varying vec2 vUv;
-  uniform float uCurve;
+  uniform float uRadius;
   void main() {
     vUv = uv;
-    vec3 pos = position;
-    float normX = (uv.x - 0.5) * 2.0;
-    pos.z += normX * normX * uCurve;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    float theta = worldPos.x / uRadius;
+    worldPos.x = uRadius * sin(theta);
+    worldPos.z += uRadius * (1.0 - cos(theta));
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
   }
 `;
 
@@ -32,48 +78,229 @@ const FRAGMENT_SHADER = `
   uniform sampler2D uTexture;
   uniform float uOpacity;
   uniform float uChromatic;
+  uniform float uBrightness;
   uniform float uPlaneAspect;
-  uniform float uTexAspect;
 
   float roundedBoxSDF(vec2 centerPos, vec2 size, float radius) {
     return length(max(abs(centerPos) - size + radius, 0.0)) - radius;
   }
 
-  vec2 coverUv(vec2 uv) {
-    vec2 s = vec2(1.0);
-    if (uTexAspect > uPlaneAspect) {
-      s.x = uPlaneAspect / uTexAspect;
-      return vec2(uv.x * s.x + (1.0 - s.x) * 0.5, uv.y);
-    } else {
-      s.y = uTexAspect / uPlaneAspect;
-      return vec2(uv.x, uv.y * s.y + (1.0 - s.y) * 0.5);
-    }
-  }
-
   void main() {
-    // Rounded corners SDF in UV space
     vec2 aspectUv = vec2((vUv.x - 0.5) * uPlaneAspect, vUv.y - 0.5);
     vec2 halfSize = vec2(0.5 * uPlaneAspect, 0.5);
     float dist = roundedBoxSDF(aspectUv, halfSize, 0.045);
     float alphaMask = 1.0 - smoothstep(-0.004, 0.004, dist);
     if (alphaMask < 0.01) discard;
 
-    vec2 uv = coverUv(vUv);
+    // Horizontal RGB chromatic aberration (zero at center, vivid on off-center cards)
+    float r = texture2D(uTexture, clamp(vUv + vec2(-uChromatic, 0.0), 0.001, 0.999)).r;
+    float g = texture2D(uTexture, clamp(vUv, 0.001, 0.999)).g;
+    float b = texture2D(uTexture, clamp(vUv + vec2(uChromatic, 0.0), 0.001, 0.999)).b;
 
-    // Chromatic aberration on flanking slides
-    float r = texture2D(uTexture, clamp(uv + vec2(uChromatic, 0.0), 0.001, 0.999)).r;
-    float g = texture2D(uTexture, clamp(uv, 0.001, 0.999)).g;
-    float b = texture2D(uTexture, clamp(uv - vec2(uChromatic, 0.0), 0.001, 0.999)).b;
-
-    vec3 col = vec3(r, g, b);
-
-    // Subtle edge vignette
-    float vig = smoothstep(0.95, 0.35, length(vUv - 0.5));
-    col *= mix(0.88, 1.0, vig);
-
+    vec3 col = vec3(r, g, b) * uBrightness;
     gl_FragColor = vec4(col, uOpacity * alphaMask);
   }
 `;
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawPhoneDevice(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const bezel = Math.round(w * 0.042);
+  const outerR = Math.round(w * 0.145);
+  const innerR = Math.round(outerR - bezel * 0.65);
+
+  ctx.save();
+  // Deep realistic studio shadow
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+  ctx.shadowBlur = 46;
+  ctx.shadowOffsetY = 24;
+
+  // Metallic dark-titanium chassis
+  const chassisGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+  chassisGrad.addColorStop(0, '#32323a');
+  chassisGrad.addColorStop(0.5, '#19191e');
+  chassisGrad.addColorStop(1, '#26262e');
+  roundRectPath(ctx, x, y, w, h, outerR);
+  ctx.fillStyle = chassisGrad;
+  ctx.fill();
+
+  // Crisp subtle rim highlight
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.stroke();
+
+  // Clip inner screen & draw real UI image
+  const sx = x + bezel;
+  const sy = y + bezel;
+  const sw = w - bezel * 2;
+  const sh = h - bezel * 2;
+  roundRectPath(ctx, sx, sy, sw, sh, innerR);
+  ctx.clip();
+  ctx.drawImage(img, sx, sy, sw, sh);
+
+  // Subtle screen glass reflection
+  const sheen = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
+  sheen.addColorStop(0.35, 'rgba(255, 255, 255, 0)');
+  sheen.addColorStop(1, 'rgba(0, 0, 0, 0.08)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(sx, sy, sw, sh);
+  ctx.restore();
+}
+
+function drawWebFrame(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const bezel = 10;
+  const outerR = 20;
+  const innerR = 12;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+  ctx.shadowBlur = 48;
+  ctx.shadowOffsetY = 24;
+
+  const frameGrad = ctx.createLinearGradient(x, y, x, y + h);
+  frameGrad.addColorStop(0, '#2c2c34');
+  frameGrad.addColorStop(1, '#141418');
+  roundRectPath(ctx, x, y, w, h, outerR);
+  ctx.fillStyle = frameGrad;
+  ctx.fill();
+
+  ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.stroke();
+
+  const sx = x + bezel;
+  const sy = y + bezel;
+  const sw = w - bezel * 2;
+  const sh = h - bezel * 2;
+  roundRectPath(ctx, sx, sy, sw, sh, innerR);
+  ctx.clip();
+
+  // Draw crisp top-aligned web screenshot
+  const imgAspect = img.width / img.height;
+  const boxAspect = sw / sh;
+  let drawW = sw;
+  let drawH = sh;
+  if (imgAspect > boxAspect) {
+    drawH = sh;
+    drawW = sh * imgAspect;
+  } else {
+    drawW = sw;
+    drawH = sw / imgAspect;
+  }
+  ctx.drawImage(img, sx + (sw - drawW) / 2, sy, drawW, drawH);
+  ctx.restore();
+}
+
+async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
+  const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
+  const W = 1600;
+  const H = 1040;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+
+  // 1. Moody atmospheric studio backdrop
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, spec.bgTop);
+  bg.addColorStop(0.65, '#0b0b0e');
+  bg.addColorStop(1, spec.bgBottom);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Studio horizon glow
+  const glow1 = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.48, 680);
+  glow1.addColorStop(0, spec.glowPrimary);
+  glow1.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow1;
+  ctx.fillRect(0, 0, W, H);
+
+  const glow2 = ctx.createRadialGradient(W * 0.25, H * 0.72, 20, W * 0.25, H * 0.72, 460);
+  glow2.addColorStop(0, spec.glowSecondary);
+  glow2.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle architectural studio horizon line
+  const floorGrad = ctx.createLinearGradient(0, H * 0.74, 0, H);
+  floorGrad.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
+  floorGrad.addColorStop(0.02, 'rgba(0, 0, 0, 0.35)');
+  floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.75)');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, H * 0.74, W, H * 0.26);
+
+  const imgs = await Promise.all(spec.screens.map(loadImage));
+
+  if (spec.kind === 'mobile') {
+    // 3 sleek iPhones (center elevated & larger, left/right flanking)
+    const sideW = 305;
+    const sideH = 665;
+    const centerW = 340;
+    const centerH = 740;
+
+    drawPhoneDevice(ctx, imgs[0], 235, 205, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[2], W - 235 - sideW, 205, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 138, centerW, centerH);
+  } else {
+    // 3 staggered sleek web frames (center main screen prominent, left/right flanking behind)
+    const sideW = 540;
+    const sideH = 440;
+    const mainW = 740;
+    const mainH = 580;
+
+    drawWebFrame(ctx, imgs[1], 110, 260, sideW, sideH);
+    drawWebFrame(ctx, imgs[2], W - 110 - sideW, 260, sideW, sideH);
+    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 195, mainW, mainH);
+  }
+
+  return canvas;
+}
 
 interface ProjectsCarousel3DProps {
   headingAs?: 'h1' | 'h2';
@@ -102,7 +329,6 @@ export function ProjectsCarousel3D({
       const wrapped = ((next % total) + total) % total;
       setActiveIdx(wrapped);
 
-      // Shortest rotational delta for smooth continuous wrapping
       const curMod = ((targetIdxRef.current % total) + total) % total;
       let delta = wrapped - curMod;
       if (delta > total / 2) delta -= total;
@@ -137,7 +363,7 @@ export function ProjectsCarousel3D({
 
     const scene = new THREE.Scene();
     const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || 480;
+    const height = container.clientHeight || 520;
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0, 6.2);
@@ -147,11 +373,10 @@ export function ProjectsCarousel3D({
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const loader = new THREE.TextureLoader();
-    const planeAspect = 1.54;
-    const planeW = 3.55;
+    const planeAspect = 1600 / 1040;
+    const planeW = 3.65;
     const planeH = planeW / planeAspect;
-    const geo = new THREE.PlaneGeometry(planeW, planeH, 32, 16);
+    const geo = new THREE.PlaneGeometry(planeW, planeH, 40, 16);
 
     const meshes: THREE.Mesh[] = [];
     const materials: THREE.ShaderMaterial[] = [];
@@ -164,23 +389,22 @@ export function ProjectsCarousel3D({
         depthWrite: false,
         uniforms: {
           uTexture: { value: null },
-          uOpacity: { value: idx === 0 ? 1 : 0.48 },
+          uOpacity: { value: idx === 0 ? 1 : 0.55 },
+          uBrightness: { value: idx === 0 ? 1 : 0.52 },
           uChromatic: { value: 0 },
-          uCurve: { value: 0.0 },
+          uRadius: { value: 7.4 },
           uPlaneAspect: { value: planeAspect },
-          uTexAspect: { value: planeAspect },
         },
       });
 
-      loader.load(PROJECT_IMAGES[proj.slug], (tex) => {
+      buildProjectCardCanvas(proj.slug).then((cardCanvas) => {
+        const tex = new THREE.CanvasTexture(cardCanvas);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 4);
         tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
         mat.uniforms.uTexture.value = tex;
-        if (tex.image) {
-          mat.uniforms.uTexAspect.value = tex.image.width / tex.image.height;
-        }
       });
 
       const mesh = new THREE.Mesh(geo, mat);
@@ -190,23 +414,15 @@ export function ProjectsCarousel3D({
       materials.push(mat);
     });
 
-    // Pointer interaction: click side card OR horizontal swipe/drag
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let dragStartX = 0;
     let isDragging = false;
-    let mouseParallaxX = 0;
-    let mouseParallaxY = 0;
+    const activeIdxRef = { current: activeIdx };
 
     const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
       dragStartX = e.clientX;
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      mouseParallaxX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.14;
-      mouseParallaxY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.08;
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -214,13 +430,12 @@ export function ProjectsCarousel3D({
       isDragging = false;
       const dx = e.clientX - dragStartX;
 
-      if (Math.abs(dx) > 42) {
+      if (Math.abs(dx) > 40) {
         const step = dx < 0 ? 1 : -1;
         setSlide(activeIdxRef.current + (isRTLRef.current ? -step : step));
         return;
       }
 
-      // Check if user clicked a flanking card
       const rect = container.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -234,16 +449,14 @@ export function ProjectsCarousel3D({
       }
     };
 
-    const activeIdxRef = { current: activeIdx };
     const domEl = renderer.domElement;
     domEl.addEventListener('pointerdown', onPointerDown);
-    domEl.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerUp);
 
     const onResize = () => {
       if (!renderer || !container) return;
       const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || 480;
+      const h = container.clientHeight || 520;
       camera.aspect = w / h;
       camera.fov = w < 640 ? 48 : 40;
       camera.updateProjectionMatrix();
@@ -255,10 +468,10 @@ export function ProjectsCarousel3D({
     let rafId = 0;
     const animate = () => {
       activeIdxRef.current = ((Math.round(targetIdxRef.current) % total) + total) % total;
-      currentIdxRef.current += (targetIdxRef.current - currentIdxRef.current) * 0.085;
+      currentIdxRef.current += (targetIdxRef.current - currentIdxRef.current) * 0.08;
 
       const isMobile = (container.clientWidth || window.innerWidth) < 640;
-      const spreadX = isMobile ? 3.5 : 4.35;
+      const spacingX = isMobile ? 3.8 : 4.25;
 
       meshes.forEach((mesh, i) => {
         let diff = i - currentIdxRef.current;
@@ -268,24 +481,19 @@ export function ProjectsCarousel3D({
         const dir = isRTLRef.current ? -diff : diff;
         const absDiff = Math.abs(diff);
 
-        mesh.position.x = dir * spreadX;
-        mesh.position.z = -absDiff * 0.55;
+        mesh.position.x = dir * spacingX;
+        mesh.position.z = 0;
         mesh.position.y = 0;
-
-        mesh.rotation.y = dir * -0.46 + (absDiff < 0.35 ? mouseParallaxX : 0);
-        mesh.rotation.x = absDiff < 0.35 ? mouseParallaxY : 0;
-
-        const scale = Math.max(0.75, 1 - absDiff * 0.12);
-        mesh.scale.setScalar(scale);
 
         const mat = materials[i];
         mat.uniforms.uOpacity.value = isMobile
           ? Math.max(0, 1 - absDiff * 1.15)
           : absDiff > 1.75
           ? 0
-          : Math.max(0, 1 - absDiff * 0.42);
+          : Math.max(0, 1 - absDiff * 0.35);
 
-        mat.uniforms.uChromatic.value = Math.min(0.022, absDiff * 0.018);
+        mat.uniforms.uBrightness.value = Math.max(0.45, 1 - absDiff * 0.48);
+        mat.uniforms.uChromatic.value = Math.min(0.022, absDiff * 0.017);
       });
 
       renderer?.render(scene, camera);
@@ -296,7 +504,6 @@ export function ProjectsCarousel3D({
     return () => {
       cancelAnimationFrame(rafId);
       domEl.removeEventListener('pointerdown', onPointerDown);
-      domEl.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('resize', onResize);
       geo.dispose();
@@ -317,51 +524,33 @@ export function ProjectsCarousel3D({
   return (
     <div
       className={`relative w-full flex flex-col items-center justify-between ${
-        fullHeight ? 'min-h-[calc(100vh-82px)] py-6 sm:py-8' : 'py-16 sm:py-20'
+        fullHeight ? 'h-[calc(100svh-82px)] min-h-[580px] max-h-[920px] py-6 sm:py-8' : 'py-14 sm:py-20'
       }`}
     >
       {/* Top Center: Active Project Title + Short Label */}
       <div className="relative z-20 text-center px-[6%] max-w-3xl">
-        <TitleTag className="heading-a text-4xl sm:text-5xl md:text-6xl text-white tracking-[0.04em] transition-all duration-300">
+        <TitleTag className="heading-a text-[30px] sm:text-[48px] md:text-[56px] text-white tracking-[-0.01em] leading-none">
           {t(active.name)}
         </TitleTag>
-        <p className="subtitle-tech text-xs sm:text-sm text-[#f2af71] mt-2 tracking-[0.14em]">
+        <p className="subtitle-tech text-[11px] sm:text-[13px] text-[#ddd3c8]/75 mt-2.5 tracking-[0.06em]">
           {t(active.category)} &middot; {t(active.shortTagline)}
         </p>
       </div>
 
-      {/* Middle: Full-bleed Three.js 3D Curved Carousel */}
-      <div className="relative w-full my-2 sm:my-4">
-        <button
-          type="button"
-          onClick={isRTL ? goNext : goPrev}
-          aria-label="Previous Project"
-          className="absolute start-3 sm:start-[5%] md:start-[8%] top-1/2 -translate-y-1/2 z-30 p-3 rounded-full glass-pill text-[#f69f33] hover:text-white"
-        >
-          {isRTL ? <ChevronRight size={24} strokeWidth={1.75} /> : <ChevronLeft size={24} strokeWidth={1.75} />}
-        </button>
-
-        <button
-          type="button"
-          onClick={isRTL ? goPrev : goNext}
-          aria-label="Next Project"
-          className="absolute end-3 sm:end-[5%] md:end-[8%] top-1/2 -translate-y-1/2 z-30 p-3 rounded-full glass-pill text-[#f69f33] hover:text-white"
-        >
-          {isRTL ? <ChevronLeft size={24} strokeWidth={1.75} /> : <ChevronRight size={24} strokeWidth={1.75} />}
-        </button>
-
+      {/* Middle: Full-bleed World-Space Cylindrical Curved WebGL Stage */}
+      <div className="relative w-full flex-1 flex items-center justify-center my-2">
         <div
           ref={stageRef}
-          className="w-full h-[300px] sm:h-[400px] md:h-[460px] cursor-grab active:cursor-grabbing select-none"
+          className="w-full h-[330px] sm:h-[430px] md:h-[490px] cursor-grab active:cursor-grabbing select-none"
         />
       </div>
 
-      {/* Bottom: Frosted Glass Action Pills + Counter */}
+      {/* Bottom: Frosted Glass Pills + Subtle Prev/Next & 01 / 05 Counter */}
       <div className="relative z-20 flex flex-col items-center gap-4 px-[6%]">
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
           <Link
             to={`/projects/${active.slug}`}
-            className="glass-pill inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium text-white"
+            className="glass-pill inline-flex items-center gap-2 h-[40px] sm:h-[44px] px-5 rounded-full text-[13px] sm:text-sm font-medium text-white"
           >
             <Monitor size={15} className="text-[#f69f33]" />
             <span>{t(UI_COPY.actions.viewCaseStudy)}</span>
@@ -371,16 +560,34 @@ export function ProjectsCarousel3D({
           <button
             type="button"
             onClick={() => setRequestProject(active)}
-            className="glass-pill inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium text-[#ffc369]"
+            className="glass-pill inline-flex items-center gap-2 h-[40px] sm:h-[44px] px-5 rounded-full text-[13px] sm:text-sm font-medium text-[#ffc369]"
           >
             <Lock size={14} className="text-[#f69f33]" />
             <span>{t(UI_COPY.actions.requestToView)}</span>
           </button>
         </div>
 
-        <span className="font-tech text-sm tracking-[0.22em] text-[#ddd3c8] tabular-nums">
-          {active.indexLabel} / 0{total}
-        </span>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={isRTL ? goNext : goPrev}
+            aria-label="Previous Project"
+            className="p-1.5 text-[#c5bdad] hover:text-[#f69f33] transition-colors"
+          >
+            {isRTL ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+          </button>
+          <span className="font-tech text-sm tracking-[0.18em] text-[#ddd3c8] tabular-nums">
+            {active.indexLabel}/0{total}
+          </span>
+          <button
+            type="button"
+            onClick={isRTL ? goPrev : goNext}
+            aria-label="Next Project"
+            className="p-1.5 text-[#c5bdad] hover:text-[#f69f33] transition-colors"
+          >
+            {isRTL ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+          </button>
+        </div>
       </div>
 
       <RequestToViewModal project={requestProject} onClose={() => setRequestProject(null)} />
