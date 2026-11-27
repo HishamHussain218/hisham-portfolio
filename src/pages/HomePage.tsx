@@ -27,11 +27,15 @@ export function HomePage() {
   const sectionsRef = useRef<HTMLDivElement>(null);
 
   const total = PROJECTS.length;
-  const prevIdx = (slideIdx - 1 + total) % total;
-  const nextIdx = (slideIdx + 1) % total;
-
   const prevSlide = () => setSlideIdx((i) => (i - 1 + total) % total);
   const nextSlide = () => setSlideIdx((i) => (i + 1) % total);
+
+  const getOffset = (idx: number) => {
+    let diff = idx - slideIdx;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  };
 
   const scrollToReel = () => {
     document.getElementById('reel-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -58,12 +62,6 @@ export function HomePage() {
 
     return () => ctx.revert();
   }, []);
-
-  const visibleTriplet = [
-    { project: PROJECTS[prevIdx], role: 'prev' as const, index: prevIdx },
-    { project: PROJECTS[slideIdx], role: 'active' as const, index: slideIdx },
-    { project: PROJECTS[nextIdx], role: 'next' as const, index: nextIdx },
-  ];
 
   return (
     <div ref={sectionsRef} className="relative z-10">
@@ -128,7 +126,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ═══ 3. PROJECTS CAROUSEL (Larger images + readable title & label underneath) ═══ */}
+      {/* ═══ 3. PROJECTS CAROUSEL (Clean floating screens + smooth 3D slide animation) ═══ */}
       <section className="relative py-24 overflow-hidden">
         <div className="text-center mb-12 px-[6%] gsap-reveal">
           <SplitHeading
@@ -138,12 +136,12 @@ export function HomePage() {
           />
         </div>
 
-        <div className="relative w-full flex items-center justify-center">
+        <div className="relative w-full">
           <button
             type="button"
             onClick={isRTL ? nextSlide : prevSlide}
             aria-label="Previous Project"
-            className="absolute start-2 sm:start-[6%] md:start-[14%] top-[42%] -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] transition-all duration-300"
+            className="absolute start-2 sm:start-[5%] md:start-[12%] top-[40%] -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] hover:scale-110 transition-all duration-300"
           >
             {isRTL ? <ChevronRight size={26} strokeWidth={1.75} /> : <ChevronLeft size={26} strokeWidth={1.75} />}
           </button>
@@ -152,56 +150,65 @@ export function HomePage() {
             type="button"
             onClick={isRTL ? prevSlide : nextSlide}
             aria-label="Next Project"
-            className="absolute end-2 sm:end-[6%] md:end-[14%] top-[42%] -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] transition-all duration-300"
+            className="absolute end-2 sm:end-[5%] md:end-[12%] top-[40%] -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] hover:scale-110 transition-all duration-300"
           >
             {isRTL ? <ChevronLeft size={26} strokeWidth={1.75} /> : <ChevronRight size={26} strokeWidth={1.75} />}
           </button>
 
-          <div className="w-full flex items-start justify-center gap-5 md:gap-8 px-4 sm:px-0">
-            {visibleTriplet.map(({ project, role, index }) => {
-              const isCenter = role === 'active';
+          <div
+            className="relative w-full h-[360px] sm:h-[480px] md:h-[580px] flex items-center justify-center"
+            style={{ perspective: '1600px' }}
+          >
+            {PROJECTS.map((project, idx) => {
+              const offset = getOffset(idx);
+              const isCenter = offset === 0;
+              const isAdjacent = Math.abs(offset) === 1;
+              const dirSign = isRTL ? -offset : offset;
 
-              if (isCenter) {
-                return (
-                  <Link
-                    key={`${project.slug}-active`}
-                    to={`/projects/${project.slug}`}
-                    className="group w-[74vw] sm:w-[68vw] md:w-[56vw] max-w-[820px] shrink-0 flex flex-col transition-all duration-700"
-                  >
-                    <div className="w-full aspect-[16/10] overflow-hidden rounded-2xl border border-white/15 bg-[#0a090d]">
-                      <ProjectVisualShowcase slug={project.slug} variant="hero" className="w-full h-full" />
-                    </div>
-                    <div className="pt-5 px-2 text-center">
-                      <h3 className="heading-b text-3xl sm:text-4xl text-white group-hover:text-[#f69f33] transition-colors">
-                        {t(project.name)}
-                      </h3>
-                      <p className="text-sm sm:text-base text-[#ddd3c8] mt-1.5">
-                        {t(project.category)} &middot; {t(project.shortTagline)}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              }
+              const translateX = dirSign * 78;
+              const scale = isCenter ? 1 : isAdjacent ? 0.72 : 0.5;
+              const rotateY = dirSign * -14;
+              const opacity = isCenter ? 1 : isAdjacent ? 0.32 : 0;
+              const zIndex = isCenter ? 20 : isAdjacent ? 10 : 0;
 
               return (
-                <button
-                  key={`${project.slug}-${role}`}
-                  type="button"
-                  onClick={() => setSlideIdx(index)}
-                  className="hidden sm:flex flex-col w-[38vw] md:w-[32vw] max-w-[460px] shrink-0 opacity-40 hover:opacity-70 transition-all duration-700 text-start"
+                <div
+                  key={project.slug}
+                  style={{
+                    transform: `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`,
+                    opacity,
+                    zIndex,
+                    pointerEvents: isCenter || isAdjacent ? 'auto' : 'none',
+                  }}
+                  className="absolute w-[74vw] sm:w-[66vw] md:w-[56vw] max-w-[820px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
                 >
-                  <div className="w-full aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-[#0a090d]">
-                    <ProjectVisualShowcase slug={project.slug} variant="overview" className="w-full h-full" />
-                  </div>
-                  <div className="pt-4 px-2 w-full text-center">
-                    <span className="heading-b text-2xl text-white/90 block">
-                      {t(project.name)}
-                    </span>
-                    <span className="text-xs sm:text-sm text-[#c5bdad] mt-1 block truncate">
-                      {t(project.category)}
-                    </span>
-                  </div>
-                </button>
+                  {isCenter ? (
+                    <Link to={`/projects/${project.slug}`} className="group block">
+                      <ProjectVisualShowcase slug={project.slug} variant="hero" />
+                      <div className="pt-5 px-2 text-center">
+                        <h3 className="heading-b text-3xl sm:text-4xl text-white group-hover:text-[#f69f33] transition-colors">
+                          {t(project.name)}
+                        </h3>
+                        <p className="text-sm sm:text-base text-[#ddd3c8] mt-1.5">
+                          {t(project.category)} &middot; {t(project.shortTagline)}
+                        </p>
+                      </div>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSlideIdx(idx)}
+                      className="block w-full text-center"
+                    >
+                      <ProjectVisualShowcase slug={project.slug} variant="overview" />
+                      <div className="pt-4 px-2">
+                        <span className="heading-b text-2xl text-white/90 block">
+                          {t(project.name)}
+                        </span>
+                      </div>
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>

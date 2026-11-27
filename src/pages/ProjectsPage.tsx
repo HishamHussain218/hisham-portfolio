@@ -19,6 +19,13 @@ export function ProjectsPage() {
   const goPrev = useCallback(() => setActiveIdx((i) => (i - 1 + total) % total), [total]);
   const goNext = useCallback(() => setActiveIdx((i) => (i + 1) % total), [total]);
 
+  const getOffset = (idx: number) => {
+    let diff = idx - activeIdx;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') isRTL ? goNext() : goPrev();
@@ -137,13 +144,13 @@ export function ProjectsPage() {
           </button>
         </div>
 
-        {/* Larger 3D Perspective Carousel */}
-        <div className="relative w-full flex items-center justify-center">
+        {/* Larger 3D Perspective Carousel (smooth slide, no black box) */}
+        <div className="relative w-full">
           <button
             type="button"
             onClick={isRTL ? goNext : goPrev}
             aria-label="Previous"
-            className="absolute start-2 sm:start-[6%] md:start-[14%] z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] transition-all duration-300"
+            className="absolute start-2 sm:start-[5%] md:start-[12%] top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] hover:scale-110 transition-all duration-300"
           >
             {isRTL ? <ChevronRight size={28} strokeWidth={1.75} /> : <ChevronLeft size={28} strokeWidth={1.75} />}
           </button>
@@ -152,39 +159,57 @@ export function ProjectsPage() {
             type="button"
             onClick={isRTL ? goPrev : goNext}
             aria-label="Next"
-            className="absolute end-2 sm:end-[6%] md:end-[14%] z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] transition-all duration-300"
+            className="absolute end-2 sm:end-[5%] md:end-[12%] top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] hover:scale-110 transition-all duration-300"
           >
             {isRTL ? <ChevronLeft size={28} strokeWidth={1.75} /> : <ChevronRight size={28} strokeWidth={1.75} />}
           </button>
 
           <div
-            className="w-full flex items-center justify-center gap-6 md:gap-10 px-4 sm:px-0"
+            className="relative w-full h-[260px] sm:h-[380px] md:h-[470px] flex items-center justify-center"
             style={{ perspective: '1600px' }}
           >
-            <button
-              type="button"
-              onClick={goPrev}
-              className="hidden sm:block w-[32vw] max-w-[420px] aspect-[16/10] shrink-0 overflow-hidden rounded-2xl opacity-35 hover:opacity-60 transition-all duration-700"
-              style={{ transform: 'rotateY(18deg) scale(0.9)' }}
-            >
-              <ProjectVisualShowcase slug={PROJECTS[prevIdx].slug} variant="overview" className="w-full h-full" />
-            </button>
+            {PROJECTS.map((project, idx) => {
+              const offset = getOffset(idx);
+              const isCenter = offset === 0;
+              const isAdjacent = Math.abs(offset) === 1;
+              const dirSign = isRTL ? -offset : offset;
 
-            <Link
-              to={`/projects/${active.slug}`}
-              className="group relative w-[74vw] sm:w-[64vw] md:w-[56vw] max-w-[820px] aspect-[16/10] shrink-0 overflow-hidden rounded-2xl border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,0.92)] transition-all duration-700"
-            >
-              <ProjectVisualShowcase slug={active.slug} variant="hero" className="w-full h-full" />
-            </Link>
+              const translateX = dirSign * 78;
+              const scale = isCenter ? 1 : isAdjacent ? 0.72 : 0.5;
+              const rotateY = dirSign * -18;
+              const opacity = isCenter ? 1 : isAdjacent ? 0.34 : 0;
+              const zIndex = isCenter ? 20 : isAdjacent ? 10 : 0;
 
-            <button
-              type="button"
-              onClick={goNext}
-              className="hidden sm:block w-[32vw] max-w-[420px] aspect-[16/10] shrink-0 overflow-hidden rounded-2xl opacity-35 hover:opacity-60 transition-all duration-700"
-              style={{ transform: 'rotateY(-18deg) scale(0.9)' }}
-            >
-              <ProjectVisualShowcase slug={PROJECTS[nextIdx].slug} variant="overview" className="w-full h-full" />
-            </button>
+              return (
+                <div
+                  key={project.slug}
+                  style={{
+                    transform: `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`,
+                    opacity,
+                    zIndex,
+                    pointerEvents: isCenter || isAdjacent ? 'auto' : 'none',
+                  }}
+                  className="absolute w-[74vw] sm:w-[64vw] md:w-[54vw] max-w-[820px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                >
+                  {isCenter ? (
+                    <Link
+                      to={`/projects/${project.slug}`}
+                      className="group block shadow-[0_32px_90px_rgba(0,0,0,0.75)] rounded-xl"
+                    >
+                      <ProjectVisualShowcase slug={project.slug} variant="hero" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setActiveIdx(idx)}
+                      className="block w-full"
+                    >
+                      <ProjectVisualShowcase slug={project.slug} variant="overview" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
 
