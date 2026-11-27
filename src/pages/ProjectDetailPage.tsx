@@ -115,10 +115,10 @@ export function ProjectDetailPage() {
 
         {/* Meta tags */}
         <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
-          <span className="font-tech text-[11px] tracking-[0.14em] uppercase px-4 py-1.5 rounded-full border border-white/10 text-[#ddd3c8]">
+          <span className="font-tech text-xs tracking-[0.14em] uppercase px-4 py-1.5 rounded-full border border-white/20 text-[#eee6dc]">
             {t(project.platform)}
           </span>
-          <span className="font-tech text-[11px] tracking-[0.14em] uppercase px-4 py-1.5 rounded-full border border-white/10 text-[#ddd3c8]">
+          <span className="font-tech text-xs tracking-[0.14em] uppercase px-4 py-1.5 rounded-full border border-white/20 text-[#eee6dc]">
             {t(project.uiLanguage)}
           </span>
         </div>
@@ -290,9 +290,9 @@ export function ProjectDetailPage() {
           <div className="mt-10">
             <Link
               to={`/projects/${nextProject.slug}`}
-              className="font-tech text-[11px] tracking-[0.2em] uppercase text-[#676767] hover:text-[#f69f33] transition-colors duration-300"
+              className="font-tech text-sm tracking-[0.16em] uppercase text-[#c5bdad] hover:text-[#f69f33] transition-colors duration-300"
             >
-              {t({ en: 'Next project:', ar: 'المشروع التالي:' })} <span className="text-[#c5bdad]">{t(nextProject.name)}</span>
+              {t({ en: 'Next project:', ar: 'المشروع التالي:' })} <span className="text-white">{t(nextProject.name)}</span>
             </Link>
           </div>
 

@@ -28,7 +28,7 @@ export function Footer() {
             <BrandLogo size="sm" />
           </Link>
 
-          <nav className="flex flex-wrap items-center gap-6 md:gap-9 text-[12px] tracking-[0.14em] uppercase text-[#c5bdad]">
+          <nav className="flex flex-wrap items-center gap-6 md:gap-9 text-sm tracking-[0.12em] uppercase text-[#ddd3c8]">
             <Link to="/about" className="hover:text-[#f69f33] transition-colors">
               {t(UI_COPY.nav.about)}
             </Link>
@@ -46,27 +46,27 @@ export function Footer() {
           <div className="flex items-center gap-3">
             <a
               href={`mailto:${DESIGNER_PROFILE.email}`}
-              className="inline-flex items-center gap-2 text-xs text-[#f2af71] hover:text-white transition-colors px-3 py-2 rounded-full border border-[#f69f33]/30 hover:border-[#f69f33]"
+              className="inline-flex items-center gap-2 text-sm text-[#ffc369] hover:text-white transition-colors px-4 py-2 rounded-full border border-[#f69f33]/40 hover:border-[#f69f33]"
             >
-              <Mail size={14} className="text-[#f69f33]" />
+              <Mail size={15} className="text-[#f69f33]" />
               <span dir="ltr">{DESIGNER_PROFILE.email}</span>
             </a>
             <button
               type="button"
               onClick={handleCopyEmail}
               title={t(UI_COPY.actions.copyEmail)}
-              className="p-2 rounded-full border border-white/10 text-[#c5bdad] hover:text-[#f69f33] hover:border-[#f69f33]/50 transition-colors"
+              className="p-2.5 rounded-full border border-white/20 text-[#ddd3c8] hover:text-[#f69f33] hover:border-[#f69f33]/60 transition-colors"
             >
-              {copied ? <Check size={14} className="text-[#6aff6a]" /> : <Copy size={14} />}
+              {copied ? <Check size={15} className="text-[#6aff6a]" /> : <Copy size={15} />}
             </button>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12px] text-[#8f8f8f]">
+        <div className="mt-10 pt-6 border-t border-white/[0.1] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#c5bdad]">
           <p>
             © {DESIGNER_PROFILE.copyrightYear} {t(DESIGNER_PROFILE.name)} — {t(DESIGNER_PROFILE.title)}
           </p>
-          <p className="text-[#676767]">
+          <p className="text-[#b0a58f]">
             {t({
               en: 'Arabic (RTL) & English Product Design',
               ar: 'تصميم المنتجات الرقمية بالعربية (RTL) والإنجليزية',

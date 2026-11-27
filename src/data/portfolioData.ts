@@ -31,12 +31,12 @@ export const UI_COPY = {
   },
   home: {
     heroTitle: {
-      en: 'EXPERIENCE THE CRAFT',
-      ar: 'تجربة تصميم متكاملة',
+      en: 'Hisham Hussien Mohamed',
+      ar: 'هشام حسين محمد',
     },
     heroSub: {
-      en: 'SENIOR UI/UX & PRODUCT DESIGNER — ARABIC (RTL) & ENGLISH PRODUCTS',
-      ar: 'مصمم واجهات وتجربة مستخدم أول — منتجات رقمية بالعربية والإنجليزية',
+      en: 'Senior UI/UX & Product Designer',
+      ar: 'مصمم واجهات وتجربة مستخدم أول',
     },
     scrollDown: {
       en: 'SCROLL DOWN',
@@ -163,8 +163,8 @@ export const SERVICES: ServiceItem[] = [
       ar: 'واجهات الموبايل والويب',
     },
     description: {
-      en: 'Crafting intuitive mobile and web interfaces tailored for both Arabic (RTL) and English users, balancing visual clarity with everyday usability.',
-      ar: 'تصميم واجهات تطبيقات موبايل ومواقع ويب بديهية تدعم العربية (RTL) والإنجليزية بسلاسة وتجمع بين الجمال البصري وسهولة الاستخدام.',
+      en: 'End-to-end mobile and web design in Arabic (RTL) and English.',
+      ar: 'تصميم متكامل لتطبيقات الموبايل والويب باللغتين العربية (RTL) والإنجليزية.',
     },
     deliverables: [
       { en: 'Bilingual RTL & LTR Design Systems', ar: 'أنظمة تصميم ثنائية اللغة (RTL & LTR)' },
@@ -185,8 +185,8 @@ export const SERVICES: ServiceItem[] = [
       ar: 'من الفكرة إلى التصميم النهائي',
     },
     description: {
-      en: 'Taking digital products from raw concept and information architecture all the way through structured flows, visual identity alignment, and developer-ready screens.',
-      ar: 'قيادة تصميم المنتج الرقمي بدايةً من بلورة الفكرة وهيكلة المعلومات ومسارات الاستخدام، وصولاً إلى شاشات نهائية جاهزة للتطوير.',
+      en: 'From the first brief to wireframes, flows, and final UI.',
+      ar: 'من الفكرة الأولى إلى التخطيطات ومسارات الاستخدام والواجهات النهائية.',
     },
     deliverables: [
       { en: 'Product Architecture & User Flows', ar: 'هيكلة المنتج ومسارات الاستخدام' },
@@ -207,8 +207,8 @@ export const SERVICES: ServiceItem[] = [
       ar: 'الاختبار مع مستخدمين حقيقيين',
     },
     description: {
-      en: 'Testing interactive prototypes and live flows with real users to surface friction, validate mental models, and iterate with confidence.',
-      ar: 'اختبار النماذج التفاعلية والمسارات مع مستخدمين حقيقيين لاكتشاف نقاط التعثر والتحقق من وضوح التجربة قبل الإطلاق.',
+      en: 'Testing designs with real users and improving them from feedback.',
+      ar: 'اختبار التصاميم مع مستخدمين حقيقيين وتحسينها بناءً على ملاحظاتهم.',
     },
     deliverables: [
       { en: 'Moderated Usability Sessions', ar: 'جلسات اختبار قابلية الاستخدام' },
@@ -221,8 +221,71 @@ export const SERVICES: ServiceItem[] = [
 
 export const PROJECTS: ProjectData[] = [
   {
-    slug: 'foubee',
+    slug: 'fi-el-sekka',
     indexLabel: '01',
+    name: { en: 'Fi El Sekka', ar: 'في السِكّة — Fi El Sekka' },
+    shortTagline: {
+      en: "Egypt's Predictable Daily Commute & Booking App",
+      ar: 'تطبيق حجز المواصلات اليومية والاشتراكات في مصر',
+    },
+    category: { en: 'Mobility & Public Transit', ar: 'النقل الذكي والمواصلات العامة' },
+    platform: { en: 'Mobile, Web Landing & Admin Dashboards', ar: 'تطبيق موبايل وموقع ولوحات تحكم' },
+    uiLanguage: { en: 'Bilingual (AR & EN)', ar: 'ثنائي اللغة (عربي وإنجليزي)' },
+    description: {
+      en: "A public-transport booking app for Egypt's daily commuters. Riders book round trips at fixed times, set up recurring bookings through a monthly calendar, and choose from subscription packages.",
+      ar: 'تطبيق لحجز المواصلات اليومية للركاب في مصر. يتيح حجز رحلات الذهاب والعودة بمواعيد ثابتة، وجدولة الرحلات المتكررة عبر تقويم شهري، والاختيار من باقات الاشتراك المتنوعة.',
+    },
+    accentHex: '#d9f92b',
+    secondaryHex: '#18181b',
+    surfaceMode: 'mixed',
+    highlights: [
+      { en: 'Round-Trip Fixed-Schedule Booking', ar: 'حجز رحلات ذهاب وعودة بمواعيد ثابتة' },
+      { en: 'Monthly Recurring Trip Calendar', ar: 'تقويم شهري لجدولة الرحلات المتكررة' },
+      { en: 'Commuter & Student Subscription Packages', ar: 'باقات اشتراك متنوعة للركاب والطلاب' },
+      { en: 'Local E-Wallets, Wallet & Operations Dashboard', ar: 'المحافظ الإلكترونية المحلية ولوحة الإدارة' },
+    ],
+    flows: [
+      { en: 'Station, University & Route Selection', ar: 'اختيار المحطات والجامعات ومسار الرحلة' },
+      { en: 'Monthly Calendar & Recurring Booking', ar: 'التقويم الشهري وتثبيت المواعيد' },
+      { en: 'Packages, Wallet & Local Payments', ar: 'الباقات والمحفظة والدفع الإلكتروني' },
+      { en: 'Ticket Pass, Trip Log & Admin Panel', ar: 'التذكرة وسجل الرحلات ولوحة الإدارة' },
+    ],
+    editorial: [
+      {
+        id: 'sekka-overview',
+        layout: 'statement-left',
+        heading: {
+          en: 'MAKING THE DAILY COMMUTE PREDICTABLE',
+          ar: 'تحويل المشوار اليومي إلى تجربة مضمونة',
+        },
+        paragraphs: [
+          {
+            en: 'Built with high-contrast jet black and electric lime yellow, Fi El Sekka cuts through visual noise so commuters can lock in pickup stations, return times, and monthly passes in seconds.',
+            ar: 'بهوية جريئة تجمع بين الأسود الداكن والأصفر الليموني عالي التباين، يمكّن التطبيق الركاب من تحديد المحطات ومواعيد العودة والاشتراكات الشهرية في ثوانٍ.',
+          },
+        ],
+        visualType: 'overview',
+      },
+      {
+        id: 'sekka-flow',
+        layout: 'centered',
+        heading: {
+          en: 'CALENDAR SCHEDULING & LOCAL PAYMENTS',
+          ar: 'جدولة شهرية ووسائل دفع محلية',
+        },
+        paragraphs: [
+          {
+            en: 'The ecosystem spans rider mobile flows, a promotional landing page, and operations dashboards—integrating recurring calendar bookings alongside familiar Egyptian payment channels.',
+            ar: 'تمتد المنظومة لتشمل تطبيق الركاب، صفحة الهبوط، ولوحات الإدارة، مع ربط الجدولة الشهرية بوسائل الدفع المحلية المألوفة.',
+          },
+        ],
+        visualType: 'flow',
+      },
+    ],
+  },
+  {
+    slug: 'foubee',
+    indexLabel: '02',
     name: { en: 'FOUBEE', ar: 'فوبي — FOUBEE' },
     shortTagline: {
       en: 'Child Development & Daily Routine Companion',
@@ -285,7 +348,7 @@ export const PROJECTS: ProjectData[] = [
   },
   {
     slug: 'foxus',
-    indexLabel: '02',
+    indexLabel: '03',
     name: { en: 'Foxus', ar: 'فوكسس — Foxus' },
     shortTagline: {
       en: 'Unified Jobs, Products & Services Marketplace',
@@ -347,134 +410,8 @@ export const PROJECTS: ProjectData[] = [
     ],
   },
   {
-    slug: 'fi-el-sekka',
-    indexLabel: '03',
-    name: { en: 'Fi El Sekka', ar: 'في السِكّة — Fi El Sekka' },
-    shortTagline: {
-      en: "Egypt's Predictable Daily Commute & Booking App",
-      ar: 'تطبيق حجز المواصلات اليومية والاشتراكات في مصر',
-    },
-    category: { en: 'Mobility & Public Transit', ar: 'النقل الذكي والمواصلات العامة' },
-    platform: { en: 'Mobile, Web Landing & Admin Dashboards', ar: 'تطبيق موبايل وموقع ولوحات تحكم' },
-    uiLanguage: { en: 'Bilingual (AR & EN)', ar: 'ثنائي اللغة (عربي وإنجليزي)' },
-    description: {
-      en: "A public-transport booking app for Egypt's daily commuters. Riders book round trips at fixed times, set up recurring bookings through a monthly calendar, and choose from subscription packages. It makes a daily commute predictable instead of last-minute.",
-      ar: 'تطبيق لحجز المواصلات اليومية للركاب في مصر. يتيح حجز رحلات الذهاب والعودة بمواعيد ثابتة، وجدولة الرحلات المتكررة عبر تقويم شهري، والاختيار من باقات الاشتراك المتنوعة لجعل التنقل اليومي منتظماً ومضموناً.',
-    },
-    accentHex: '#d9f92b',
-    secondaryHex: '#18181b',
-    surfaceMode: 'mixed',
-    highlights: [
-      { en: 'Round-Trip Fixed-Schedule Booking', ar: 'حجز رحلات ذهاب وعودة بمواعيد ثابتة' },
-      { en: 'Monthly Recurring Trip Calendar', ar: 'تقويم شهري لجدولة الرحلات المتكررة' },
-      { en: 'Commuter & Student Subscription Packages', ar: 'باقات اشتراك متنوعة للركاب والطلاب' },
-      { en: 'Local E-Wallets, Wallet & Operations Dashboard', ar: 'المحافظ الإلكترونية المحلية ولوحة الإدارة' },
-    ],
-    flows: [
-      { en: 'Station, University & Route Selection', ar: 'اختيار المحطات والجامعات ومسار الرحلة' },
-      { en: 'Monthly Calendar & Recurring Booking', ar: 'التقويم الشهري وتثبيت المواعيد' },
-      { en: 'Packages, Wallet & Local Payments', ar: 'الباقات والمحفظة والدفع الإلكتروني' },
-      { en: 'Ticket Pass, Trip Log & Admin Panel', ar: 'التذكرة وسجل الرحلات ولوحة الإدارة' },
-    ],
-    editorial: [
-      {
-        id: 'sekka-overview',
-        layout: 'statement-left',
-        heading: {
-          en: 'MAKING THE DAILY COMMUTE PREDICTABLE',
-          ar: 'تحويل المشوار اليومي إلى تجربة مضمونة',
-        },
-        paragraphs: [
-          {
-            en: 'Built with high-contrast jet black and electric lime yellow, Fi El Sekka cuts through visual noise so commuters can lock in pickup stations, return times, and monthly passes in seconds.',
-            ar: 'بهوية جريئة تجمع بين الأسود الداكن والأصفر الليموني عالي التباين، يمكّن التطبيق الركاب من تحديد المحطات ومواعيد العودة والاشتراكات الشهرية في ثوانٍ.',
-          },
-        ],
-        visualType: 'overview',
-      },
-      {
-        id: 'sekka-flow',
-        layout: 'centered',
-        heading: {
-          en: 'CALENDAR SCHEDULING & LOCAL PAYMENTS',
-          ar: 'جدولة شهرية ووسائل دفع محلية',
-        },
-        paragraphs: [
-          {
-            en: 'The ecosystem spans rider mobile flows, a promotional landing page, and operations dashboards—integrating recurring calendar bookings alongside familiar Egyptian payment channels.',
-            ar: 'تمتد المنظومة لتشمل تطبيق الركاب، صفحة الهبوط، ولوحات الإدارة، مع ربط الجدولة الشهرية بوسائل الدفع المحلية المألوفة.',
-          },
-        ],
-        visualType: 'flow',
-      },
-    ],
-  },
-  {
-    slug: 'b2-souq',
-    indexLabel: '04',
-    name: { en: 'B2 SOUQ', ar: 'B2 SOUQ — مركز المساعدة' },
-    shortTagline: {
-      en: 'Arabic RTL E-Commerce Self-Service Help Center',
-      ar: 'مركز مساعدة عربي متكامل لمتجر إلكتروني',
-    },
-    category: { en: 'E-Commerce Knowledge Base', ar: 'تجربة خدمة العملاء والتجارة الإلكترونية' },
-    platform: { en: 'Desktop Web Prototype', ar: 'نموذج ويب تفاعلي لسطح المكتب' },
-    uiLanguage: { en: 'Arabic (RTL)', ar: 'العربية (RTL)' },
-    description: {
-      en: 'An Arabic, right-to-left help center prototype for an e-commerce store. Customers can search or browse clear sections (account, payment, shipping and delivery, returns and refunds, offers, products) and find answers by themselves, which cuts the load on customer support.',
-      ar: 'نموذج أولي عربي (RTL) لمركز مساعدة متجر إلكتروني. يمكّن العملاء من البحث أو تصفح أقسام واضحة (الحساب، الدفع، الشحن والتوصيل، الاسترجاع والاسترداد، العروض، المنتجات) للوصول للإجابات بأنفسهم وتقليل الضغط على خدمة العملاء.',
-    },
-    accentHex: '#1d4ed8',
-    secondaryHex: '#facc15',
-    surfaceMode: 'light',
-    highlights: [
-      { en: 'Search-First Help Center Hero', ar: 'واجهة رئيسية تركز على البحث السريع' },
-      { en: '6 Clear Self-Service Categories', ar: '6 أقسام منظمة للخدمة الذاتية' },
-      { en: 'Egyptian Arabic Friendly Microcopy', ar: 'صياغة محتوى عربية واضحة وودودة' },
-      { en: 'Popular Articles & Order/Seller FAQs', ar: 'المقالات الشائعة وأسئلة الطلبات والبائعين' },
-    ],
-    flows: [
-      { en: 'Help Center Home & Search Bar', ar: 'الرئيسية وشريط البحث المباشر' },
-      { en: 'Category Directory (Account, Payment, Shipping)', ar: 'دليل الأقسام (الحساب، الدفع، الشحن)' },
-      { en: 'Returns, Refunds, Offers & Products', ar: 'الاسترجاع، الاسترداد، العروض والمنتجات' },
-      { en: 'Article View & Popular Questions', ar: 'صفحة المقال والأسئلة الأكثر شيوعاً' },
-    ],
-    editorial: [
-      {
-        id: 'b2-overview',
-        layout: 'statement-left',
-        heading: {
-          en: 'SELF-SERVICE BUILT FOR REAL ARABIC SHOPPERS',
-          ar: 'خدمة ذاتية مصممة لمتسوقي التجارة الإلكترونية',
-        },
-        paragraphs: [
-          {
-            en: 'Anchored by a bright cobalt blue header bar and crisp white category cards, B2 SOUQ welcomes shoppers in natural Egyptian Arabic and guides them straight to answers without ticket delays.',
-            ar: 'بشريط علوي أزرق واضح وبطاقات بيضاء مرتبة، يستقبل مركز مساعدة B2 SOUQ العملاء بلغة عربية قريبة ويوجههم مباشرة للإجابة دون انتظار الدعم.',
-          },
-        ],
-        visualType: 'overview',
-      },
-      {
-        id: 'b2-flow',
-        layout: 'split-right-heading',
-        heading: {
-          en: 'STRUCTURED CATEGORIES THAT CUT SUPPORT LOAD',
-          ar: 'تصنيفات واضحة تخفف الضغط عن خدمة العملاء',
-        },
-        paragraphs: [
-          {
-            en: 'Account management, payment methods, shipping & delivery, returns & refunds, offers, and product questions are grouped cleanly with scannable icons and popular article shortcuts.',
-            ar: 'تنظيم دقيق لأقسام الحساب والدفع والشحن والاسترجاع والعروض والمنتجات مع أيقونات واضحة وروابط سريعة للأسئلة المتكررة.',
-          },
-        ],
-        visualType: 'flow',
-      },
-    ],
-  },
-  {
     slug: 'tamayyoz',
-    indexLabel: '05',
+    indexLabel: '04',
     name: { en: 'Tamayyoz', ar: 'منصة تميز — Tamayyoz' },
     shortTagline: {
       en: 'Neo-Brutalist Arabic Online Learning Ecosystem',
@@ -529,6 +466,69 @@ export const PROJECTS: ProjectData[] = [
           {
             en: 'From watching structured video lessons and pinning lesson notes to discussing solutions in the community, tracking study goals, and earning final certificates—every learner milestone lives in one cohesive workspace.',
             ar: 'من متابعة الدروس وتدوين الملاحظات إلى طرح الأسئلة في المجتمع ومتابعة الأهداف واجتياز الاختبار النهائي لنيل الشهادة—كل رحلة التعلم في مكان واحد.',
+          },
+        ],
+        visualType: 'flow',
+      },
+    ],
+  },
+  {
+    slug: 'b2-souq',
+    indexLabel: '05',
+    name: { en: 'B2 SOUQ', ar: 'B2 SOUQ — مركز المساعدة' },
+    shortTagline: {
+      en: 'Arabic RTL E-Commerce Self-Service Help Center',
+      ar: 'مركز مساعدة عربي متكامل لمتجر إلكتروني',
+    },
+    category: { en: 'E-Commerce Knowledge Base', ar: 'تجربة خدمة العملاء والتجارة الإلكترونية' },
+    platform: { en: 'Desktop Web Prototype', ar: 'نموذج ويب تفاعلي لسطح المكتب' },
+    uiLanguage: { en: 'Arabic (RTL)', ar: 'العربية (RTL)' },
+    description: {
+      en: 'An Arabic, right-to-left help center prototype for an e-commerce store. Customers search or browse clear sections (account, payment, shipping, returns, offers, products) and find answers by themselves.',
+      ar: 'نموذج أولي عربي (RTL) لمركز مساعدة متجر إلكتروني. يبحث العملاء أو يتصفحون أقساماً واضحة (الحساب، الدفع، الشحن، الاسترجاع، العروض، المنتجات) للوصول للإجابات بأنفسهم.',
+    },
+    accentHex: '#1d4ed8',
+    secondaryHex: '#facc15',
+    surfaceMode: 'light',
+    highlights: [
+      { en: 'Search-First Help Center Hero', ar: 'واجهة رئيسية تركز على البحث السريع' },
+      { en: '6 Clear Self-Service Categories', ar: '6 أقسام منظمة للخدمة الذاتية' },
+      { en: 'Egyptian Arabic Friendly Microcopy', ar: 'صياغة محتوى عربية واضحة وودودة' },
+      { en: 'Popular Articles & Order/Seller FAQs', ar: 'المقالات الشائعة وأسئلة الطلبات والبائعين' },
+    ],
+    flows: [
+      { en: 'Help Center Home & Search Bar', ar: 'الرئيسية وشريط البحث المباشر' },
+      { en: 'Category Directory (Account, Payment, Shipping)', ar: 'دليل الأقسام (الحساب، الدفع، الشحن)' },
+      { en: 'Returns, Refunds, Offers & Products', ar: 'الاسترجاع، الاسترداد، العروض والمنتجات' },
+      { en: 'Article View & Popular Questions', ar: 'صفحة المقال والأسئلة الأكثر شيوعاً' },
+    ],
+    editorial: [
+      {
+        id: 'b2-overview',
+        layout: 'statement-left',
+        heading: {
+          en: 'SELF-SERVICE BUILT FOR REAL ARABIC SHOPPERS',
+          ar: 'خدمة ذاتية مصممة لمتسوقي التجارة الإلكترونية',
+        },
+        paragraphs: [
+          {
+            en: 'Anchored by a bright cobalt blue header bar and crisp white category cards, B2 SOUQ welcomes shoppers in natural Egyptian Arabic and guides them straight to answers without ticket delays.',
+            ar: 'بشريط علوي أزرق واضح وبطاقات بيضاء مرتبة، يستقبل مركز مساعدة B2 SOUQ العملاء بلغة عربية قريبة ويوجههم مباشرة للإجابة دون انتظار الدعم.',
+          },
+        ],
+        visualType: 'overview',
+      },
+      {
+        id: 'b2-flow',
+        layout: 'split-right-heading',
+        heading: {
+          en: 'STRUCTURED CATEGORIES FOR FAST ANSWERS',
+          ar: 'تصنيفات واضحة للوصول السريع للإجابات',
+        },
+        paragraphs: [
+          {
+            en: 'Account management, payment methods, shipping, returns, offers, and product questions are grouped cleanly with scannable icons and popular article shortcuts.',
+            ar: 'تنظيم دقيق لأقسام الحساب والدفع والشحن والاسترجاع والعروض والمنتجات مع أيقونات واضحة وروابط سريعة للأسئلة المتكررة.',
           },
         ],
         visualType: 'flow',

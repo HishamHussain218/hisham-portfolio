@@ -28,7 +28,6 @@ export function ProjectsPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [isRTL, goNext, goPrev]);
 
-  // 3D WebGL Reflective Floor + Foreground Kinetic Prism (Midwam /experiences)
   useEffect(() => {
     const container = canvasContainerRef.current;
     if (!container) return;
@@ -61,7 +60,7 @@ export function ProjectsPage() {
       color: 0xf69f33,
       wireframe: true,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.45,
     });
     const topMesh = new THREE.Mesh(topGeo, topMat);
     topMesh.position.set(0, -0.1, 3.8);
@@ -101,10 +100,9 @@ export function ProjectsPage() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden flex flex-col justify-center pt-[82px]">
+    <div className="relative min-h-screen overflow-hidden flex flex-col justify-center pt-[86px] pb-12">
       <div ref={canvasContainerRef} className="pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
 
-      {/* Glossy dark floor fade */}
       <div
         className="pointer-events-none fixed inset-x-0 bottom-0 h-[48vh] z-[1]"
         style={{
@@ -112,19 +110,19 @@ export function ProjectsPage() {
         }}
       />
 
-      <div className="relative z-10 w-full flex flex-col items-center justify-center py-8">
-        {/* Giant Outlined Adjacent Titles + Solid Gold Active Title */}
-        <div className="w-full max-w-[1440px] px-[4%] flex items-center justify-center gap-8 md:gap-12 mb-8 select-none overflow-hidden">
+      <div className="relative z-10 w-full flex flex-col items-center justify-center py-6">
+        {/* Adjacent Outlined Titles + Solid Gold Active Title */}
+        <div className="w-full max-w-[1440px] px-[4%] flex items-center justify-center gap-8 md:gap-12 mb-6 select-none overflow-hidden">
           <button
             type="button"
             onClick={goPrev}
-            className="hidden md:block heading-a text-4xl lg:text-6xl text-stroke-gold opacity-45 hover:opacity-80 transition-opacity truncate max-w-[24%]"
+            className="hidden md:block heading-a text-3xl lg:text-5xl text-stroke-gold opacity-45 hover:opacity-80 transition-opacity truncate max-w-[24%]"
           >
             {t(PROJECTS[prevIdx].name)}
           </button>
 
           <h1
-            className="heading-a text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] text-[#f69f33] text-center shrink-0"
+            className="heading-a text-5xl sm:text-6xl md:text-7xl lg:text-[6.5rem] text-[#f69f33] text-center shrink-0"
             style={{ textShadow: '0 0 60px rgba(246,159,51,0.22)' }}
           >
             {t(active.name)}
@@ -133,74 +131,74 @@ export function ProjectsPage() {
           <button
             type="button"
             onClick={goNext}
-            className="hidden md:block heading-a text-4xl lg:text-6xl text-stroke-gold opacity-45 hover:opacity-80 transition-opacity truncate max-w-[24%]"
+            className="hidden md:block heading-a text-3xl lg:text-5xl text-stroke-gold opacity-45 hover:opacity-80 transition-opacity truncate max-w-[24%]"
           >
             {t(PROJECTS[nextIdx].name)}
           </button>
         </div>
 
-        {/* Edge-to-Edge 3D Perspective Carousel (Zero borders, zero padded boxes) */}
+        {/* Larger 3D Perspective Carousel */}
         <div className="relative w-full flex items-center justify-center">
           <button
             type="button"
             onClick={isRTL ? goNext : goPrev}
             aria-label="Previous"
-            className="absolute start-[10%] md:start-[20%] z-30 p-3 text-[#f69f33]/80 hover:text-[#ffc369] transition-all duration-300 hover:scale-110"
+            className="absolute start-2 sm:start-[6%] md:start-[14%] z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] transition-all duration-300"
           >
-            {isRTL ? <ChevronRight size={34} strokeWidth={1.5} /> : <ChevronLeft size={34} strokeWidth={1.5} />}
+            {isRTL ? <ChevronRight size={28} strokeWidth={1.75} /> : <ChevronLeft size={28} strokeWidth={1.75} />}
           </button>
 
           <button
             type="button"
             onClick={isRTL ? goPrev : goNext}
             aria-label="Next"
-            className="absolute end-[10%] md:end-[20%] z-30 p-3 text-[#f69f33]/80 hover:text-[#ffc369] transition-all duration-300 hover:scale-110"
+            className="absolute end-2 sm:end-[6%] md:end-[14%] z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] transition-all duration-300"
           >
-            {isRTL ? <ChevronLeft size={34} strokeWidth={1.5} /> : <ChevronRight size={34} strokeWidth={1.5} />}
+            {isRTL ? <ChevronLeft size={28} strokeWidth={1.75} /> : <ChevronRight size={28} strokeWidth={1.75} />}
           </button>
 
           <div
-            className="w-full flex items-center justify-center gap-6 md:gap-10"
+            className="w-full flex items-center justify-center gap-6 md:gap-10 px-4 sm:px-0"
             style={{ perspective: '1600px' }}
           >
-            {/* Previous angled plane */}
             <button
               type="button"
               onClick={goPrev}
-              className="hidden sm:block w-[34vw] max-w-[440px] aspect-[16/10] shrink-0 overflow-hidden opacity-30 hover:opacity-50 transition-all duration-700"
+              className="hidden sm:block w-[32vw] max-w-[420px] aspect-[16/10] shrink-0 overflow-hidden rounded-2xl opacity-35 hover:opacity-60 transition-all duration-700"
               style={{ transform: 'rotateY(18deg) scale(0.9)' }}
             >
               <ProjectVisualShowcase slug={PROJECTS[prevIdx].slug} variant="overview" className="w-full h-full" />
             </button>
 
-            {/* Active center plane */}
             <Link
               to={`/projects/${active.slug}`}
-              className="group relative w-[80vw] sm:w-[54vw] md:w-[46vw] max-w-[680px] aspect-[16/10] shrink-0 overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.92)] transition-all duration-700"
+              className="group relative w-[74vw] sm:w-[64vw] md:w-[56vw] max-w-[820px] aspect-[16/10] shrink-0 overflow-hidden rounded-2xl border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,0.92)] transition-all duration-700"
             >
               <ProjectVisualShowcase slug={active.slug} variant="hero" className="w-full h-full" />
-              <div className="absolute inset-0 flex flex-col items-center justify-end p-6 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400">
-                <span className="font-tech text-xs tracking-[0.24em] uppercase text-[#f69f33]">
-                  {t({ en: 'VIEW CASE STUDY', ar: 'عرض دراسة الحالة' })}
-                </span>
-              </div>
             </Link>
 
-            {/* Next angled plane */}
             <button
               type="button"
               onClick={goNext}
-              className="hidden sm:block w-[34vw] max-w-[440px] aspect-[16/10] shrink-0 overflow-hidden opacity-30 hover:opacity-50 transition-all duration-700"
+              className="hidden sm:block w-[32vw] max-w-[420px] aspect-[16/10] shrink-0 overflow-hidden rounded-2xl opacity-35 hover:opacity-60 transition-all duration-700"
               style={{ transform: 'rotateY(-18deg) scale(0.9)' }}
             >
-              <ProjectVisualShowcase slug={PROJECTS[nextIdx].slug} variant="flow" className="w-full h-full" />
+              <ProjectVisualShowcase slug={PROJECTS[nextIdx].slug} variant="overview" className="w-full h-full" />
             </button>
           </div>
         </div>
 
-        <p className="subtitle-tech text-xs text-[#c5bdad] mt-8 text-center px-[6%]">
-          {t(active.shortTagline)}
-        </p>
+        {/* Clearly readable project name + short label under image */}
+        <div className="mt-6 text-center px-[6%] max-w-2xl">
+          <Link to={`/projects/${active.slug}`} className="group inline-block">
+            <p className="text-lg sm:text-xl font-semibold text-white group-hover:text-[#f69f33] transition-colors">
+              {t(active.name)}
+            </p>
+            <p className="text-sm sm:text-base text-[#ddd3c8] mt-1">
+              {t(active.category)} &middot; {t(active.shortTagline)}
+            </p>
+          </Link>
+        </div>
       </div>
     </div>
   );
