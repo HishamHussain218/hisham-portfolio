@@ -139,6 +139,37 @@ function roundRectPath(
   ctx.closePath();
 }
 
+function drawCrispImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number
+) {
+  // Progressive 50% halving avoids single-step bilinear aliasing on small UI text
+  let cur: HTMLImageElement | HTMLCanvasElement = img;
+  let cw = img.width;
+  let ch = img.height;
+
+  while (cw * 0.5 > dw * 1.25 && ch * 0.5 > dh * 1.25) {
+    const half = document.createElement('canvas');
+    half.width = Math.round(cw * 0.5);
+    half.height = Math.round(ch * 0.5);
+    const hctx = half.getContext('2d')!;
+    hctx.imageSmoothingEnabled = true;
+    hctx.imageSmoothingQuality = 'high';
+    hctx.drawImage(cur, 0, 0, half.width, half.height);
+    cur = half;
+    cw = half.width;
+    ch = half.height;
+  }
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(cur, dx, dy, dw, dh);
+}
+
 function drawPhoneDevice(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -190,7 +221,7 @@ function drawPhoneDevice(
     drawW = sw;
     drawH = sw / imgAspect;
   }
-  ctx.drawImage(img, sx + (sw - drawW) / 2, sy, drawW, drawH);
+  drawCrispImage(ctx, img, sx + (sw - drawW) / 2, sy, drawW, drawH);
 
   // Subtle screen glass reflection
   const sheen = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
@@ -250,7 +281,7 @@ function drawWebFrame(
     drawW = sw;
     drawH = sw / imgAspect;
   }
-  ctx.drawImage(img, sx + (sw - drawW) / 2, sy, drawW, drawH);
+  drawCrispImage(ctx, img, sx + (sw - drawW) / 2, sy, drawW, drawH);
   ctx.restore();
 }
 
@@ -346,13 +377,17 @@ function drawCustomSceneBackground(
 async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
   const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
   const W = 2048;
-  const H = 1332;
+  const H = 2048;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
+  // Scale drawing coordinates from logical 2048x1332 into power-of-two 2048x2048 for hardware mipmaps
+  ctx.save();
+  ctx.scale(1, H / 1332);
+  const logicalH = 1332;
 
   // 1. Check if user dropped a custom bg.jpg / bg.png in public/assets/projects/<slug>/
   const customBg = await loadFirstAvailable([
@@ -362,39 +397,39 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
   ]);
 
   if (customBg) {
-    ctx.drawImage(customBg, 0, 0, W, H);
+    ctx.drawImage(customBg, 0, 0, W, logicalH);
     ctx.fillStyle = 'rgba(6, 6, 10, 0.42)';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, logicalH);
   } else {
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    const bg = ctx.createLinearGradient(0, 0, 0, logicalH);
     bg.addColorStop(0, spec.bgTop);
     bg.addColorStop(0.65, '#0b0b0e');
     bg.addColorStop(1, spec.bgBottom);
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, logicalH);
 
-    const glow1 = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.48, 680);
+    const glow1 = ctx.createRadialGradient(W * 0.5, logicalH * 0.45, 40, W * 0.5, logicalH * 0.48, 680);
     glow1.addColorStop(0, spec.glowPrimary);
     glow1.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = glow1;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, logicalH);
 
-    const glow2 = ctx.createRadialGradient(W * 0.25, H * 0.72, 20, W * 0.25, H * 0.72, 460);
+    const glow2 = ctx.createRadialGradient(W * 0.25, logicalH * 0.72, 20, W * 0.25, logicalH * 0.72, 460);
     glow2.addColorStop(0, spec.glowSecondary);
     glow2.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, logicalH);
 
-    drawCustomSceneBackground(ctx, slug, W, H);
+    drawCustomSceneBackground(ctx, slug, W, logicalH);
   }
 
   // Subtle architectural studio floor reflection
-  const floorGrad = ctx.createLinearGradient(0, H * 0.74, 0, H);
+  const floorGrad = ctx.createLinearGradient(0, logicalH * 0.74, 0, logicalH);
   floorGrad.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
   floorGrad.addColorStop(0.02, 'rgba(0, 0, 0, 0.35)');
   floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.78)');
   ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, H * 0.74, W, H * 0.26);
+  ctx.fillRect(0, logicalH * 0.74, W, logicalH * 0.26);
 
   // Load high-res screens from public/assets/projects/<slug>/ if present, otherwise fallback
   const imgs = (
@@ -427,6 +462,7 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
     drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 168, mainW, mainH);
   }
 
+  ctx.restore();
   return canvas;
 }
 
