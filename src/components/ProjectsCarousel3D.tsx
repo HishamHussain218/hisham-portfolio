@@ -345,12 +345,14 @@ function drawCustomSceneBackground(
 
 async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
   const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
-  const W = 1600;
-  const H = 1040;
+  const W = 2048;
+  const H = 1332;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   // 1. Check if user dropped a custom bg.jpg / bg.png in public/assets/projects/<slug>/
   const customBg = await loadFirstAvailable([
@@ -410,24 +412,19 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
 
   if (spec.kind === 'mobile') {
     // 3 sleek iPhones (center elevated & larger, left/right flanking)
-    const sideW = 305;
-    const sideH = 665;
-    const centerW = 340;
-    const centerH = 740;
+    const sideW = 390;
+    const sideH = 850;
+    const centerW = 436;
+    const centerH = 948;
 
-    drawPhoneDevice(ctx, imgs[0], 235, 205, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[2], W - 235 - sideW, 205, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 138, centerW, centerH);
+    drawPhoneDevice(ctx, imgs[0], 300, 262, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[2], W - 300 - sideW, 262, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 176, centerW, centerH);
   } else {
-    // 3 staggered sleek web frames (center main screen prominent, left/right flanking behind)
-    const sideW = 540;
-    const sideH = 440;
-    const mainW = 740;
-    const mainH = 580;
-
-    drawWebFrame(ctx, imgs[1], 110, 260, sideW, sideH);
-    drawWebFrame(ctx, imgs[2], W - 110 - sideW, 260, sideW, sideH);
-    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 195, mainW, mainH);
+    // Single crisp large centered Desktop Display frame using high-res 1.png (no blurry 326px side crops)
+    const mainW = 1380;
+    const mainH = 980;
+    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 168, mainW, mainH);
   }
 
   return canvas;
@@ -531,8 +528,9 @@ export function ProjectsCarousel3D({
       buildProjectCardCanvas(proj.slug).then((cardCanvas) => {
         const tex = new THREE.CanvasTexture(cardCanvas);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 4);
-        tex.minFilter = THREE.LinearFilter;
+        tex.anisotropy = Math.min(16, renderer?.capabilities.getMaxAnisotropy() || 8);
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
         tex.needsUpdate = true;
         mat.uniforms.uTexture.value = tex;
