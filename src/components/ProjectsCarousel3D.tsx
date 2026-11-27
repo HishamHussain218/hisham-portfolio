@@ -22,7 +22,7 @@ const VERTEX_SHADER = `
     vUv = uv;
     vec3 pos = position;
     float normX = (uv.x - 0.5) * 2.0;
-    pos.z -= normX * normX * uCurve;
+    pos.z += normX * normX * uCurve;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
 `;
@@ -272,7 +272,7 @@ export function ProjectsCarousel3D({
         mesh.position.z = -absDiff * 1.45;
         mesh.position.y = -absDiff * 0.06;
 
-        mesh.rotation.y = dir * -0.44 + (absDiff < 0.35 ? mouseParallaxX : 0);
+        mesh.rotation.y = dir * 0.44 + (absDiff < 0.35 ? mouseParallaxX : 0);
         mesh.rotation.x = absDiff < 0.35 ? mouseParallaxY : 0;
 
         const scale = Math.max(0.68, 1 - absDiff * 0.16);
