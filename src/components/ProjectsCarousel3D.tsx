@@ -166,7 +166,7 @@ export function ProjectsCarousel3D({
           uTexture: { value: null },
           uOpacity: { value: idx === 0 ? 1 : 0.48 },
           uChromatic: { value: 0 },
-          uCurve: { value: 0.34 },
+          uCurve: { value: 0.0 },
           uPlaneAspect: { value: planeAspect },
           uTexAspect: { value: planeAspect },
         },
@@ -258,7 +258,7 @@ export function ProjectsCarousel3D({
       currentIdxRef.current += (targetIdxRef.current - currentIdxRef.current) * 0.085;
 
       const isMobile = (container.clientWidth || window.innerWidth) < 640;
-      const spreadX = isMobile ? 3.5 : 3.95;
+      const spreadX = isMobile ? 3.5 : 4.35;
 
       meshes.forEach((mesh, i) => {
         let diff = i - currentIdxRef.current;
@@ -269,13 +269,13 @@ export function ProjectsCarousel3D({
         const absDiff = Math.abs(diff);
 
         mesh.position.x = dir * spreadX;
-        mesh.position.z = -absDiff * 1.45;
-        mesh.position.y = -absDiff * 0.06;
+        mesh.position.z = -absDiff * 0.55;
+        mesh.position.y = 0;
 
-        mesh.rotation.y = dir * 0.44 + (absDiff < 0.35 ? mouseParallaxX : 0);
+        mesh.rotation.y = dir * -0.46 + (absDiff < 0.35 ? mouseParallaxX : 0);
         mesh.rotation.x = absDiff < 0.35 ? mouseParallaxY : 0;
 
-        const scale = Math.max(0.68, 1 - absDiff * 0.16);
+        const scale = Math.max(0.75, 1 - absDiff * 0.12);
         mesh.scale.setScalar(scale);
 
         const mat = materials[i];
@@ -283,9 +283,9 @@ export function ProjectsCarousel3D({
           ? Math.max(0, 1 - absDiff * 1.15)
           : absDiff > 1.75
           ? 0
-          : Math.max(0, 1 - absDiff * 0.52);
+          : Math.max(0, 1 - absDiff * 0.42);
 
-        mat.uniforms.uChromatic.value = Math.min(0.014, absDiff * 0.011);
+        mat.uniforms.uChromatic.value = Math.min(0.022, absDiff * 0.018);
       });
 
       renderer?.render(scene, camera);
