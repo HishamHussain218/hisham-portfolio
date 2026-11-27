@@ -1,20 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Layers,
-  Mail,
-  Smartphone,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Layers, Mail, Smartphone, Users } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
-import { DESIGNER_PROFILE, PROJECTS, SERVICES, UI_COPY } from '../data/portfolioData';
-import { ProjectVisualShowcase } from '../components/ProjectVisualShowcase';
+import { DESIGNER_PROFILE, SERVICES, UI_COPY } from '../data/portfolioData';
+import { ProjectsCarousel3D } from '../components/ProjectsCarousel3D';
 import { SplitHeading } from '../components/SplitHeading';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,19 +14,7 @@ const SERVICE_ICONS = [Smartphone, Layers, Users];
 
 export function HomePage() {
   const { t, isRTL } = useLanguage();
-  const [slideIdx, setSlideIdx] = useState(0);
   const sectionsRef = useRef<HTMLDivElement>(null);
-
-  const total = PROJECTS.length;
-  const prevSlide = () => setSlideIdx((i) => (i - 1 + total) % total);
-  const nextSlide = () => setSlideIdx((i) => (i + 1) % total);
-
-  const getOffset = (idx: number) => {
-    let diff = idx - slideIdx;
-    if (diff > total / 2) diff -= total;
-    if (diff < -total / 2) diff += total;
-    return diff;
-  };
 
   const scrollToReel = () => {
     document.getElementById('reel-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -126,93 +105,16 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ═══ 3. PROJECTS CAROUSEL (Clean floating screens + smooth 3D slide animation) ═══ */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="text-center mb-12 px-[6%] gsap-reveal">
+      {/* ═══ 3. PROJECTS 3D CURVED WEBGL CAROUSEL ═══ */}
+      <section className="relative py-20 overflow-hidden">
+        <div className="text-center mb-4 px-[6%] gsap-reveal">
           <SplitHeading
             as="h2"
             text={t(UI_COPY.nav.projects)}
             className="heading-a text-5xl sm:text-6xl md:text-7xl text-white"
           />
         </div>
-
-        <div className="relative w-full">
-          <button
-            type="button"
-            onClick={isRTL ? nextSlide : prevSlide}
-            aria-label="Previous Project"
-            className="absolute start-2 sm:start-[5%] md:start-[12%] top-[40%] -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] hover:scale-110 transition-all duration-300"
-          >
-            {isRTL ? <ChevronRight size={26} strokeWidth={1.75} /> : <ChevronLeft size={26} strokeWidth={1.75} />}
-          </button>
-
-          <button
-            type="button"
-            onClick={isRTL ? prevSlide : nextSlide}
-            aria-label="Next Project"
-            className="absolute end-2 sm:end-[5%] md:end-[12%] top-[40%] -translate-y-1/2 z-30 p-3 rounded-full bg-[#0d0b0e]/75 border border-[#f69f33]/50 text-[#f69f33] hover:text-white hover:border-[#f69f33] hover:scale-110 transition-all duration-300"
-          >
-            {isRTL ? <ChevronLeft size={26} strokeWidth={1.75} /> : <ChevronRight size={26} strokeWidth={1.75} />}
-          </button>
-
-          <div
-            className="relative w-full h-[360px] sm:h-[480px] md:h-[580px] flex items-center justify-center"
-            style={{ perspective: '1600px' }}
-          >
-            {PROJECTS.map((project, idx) => {
-              const offset = getOffset(idx);
-              const isCenter = offset === 0;
-              const isAdjacent = Math.abs(offset) === 1;
-              const dirSign = isRTL ? -offset : offset;
-
-              const translateX = dirSign * 78;
-              const scale = isCenter ? 1 : isAdjacent ? 0.72 : 0.5;
-              const rotateY = dirSign * -14;
-              const opacity = isCenter ? 1 : isAdjacent ? 0.32 : 0;
-              const zIndex = isCenter ? 20 : isAdjacent ? 10 : 0;
-
-              return (
-                <div
-                  key={project.slug}
-                  style={{
-                    transform: `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`,
-                    opacity,
-                    zIndex,
-                    pointerEvents: isCenter || isAdjacent ? 'auto' : 'none',
-                  }}
-                  className="absolute w-[74vw] sm:w-[66vw] md:w-[56vw] max-w-[820px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-                >
-                  {isCenter ? (
-                    <Link to={`/projects/${project.slug}`} className="group block">
-                      <ProjectVisualShowcase slug={project.slug} variant="hero" />
-                      <div className="pt-5 px-2 text-center">
-                        <h3 className="heading-b text-3xl sm:text-4xl text-white group-hover:text-[#f69f33] transition-colors">
-                          {t(project.name)}
-                        </h3>
-                        <p className="text-sm sm:text-base text-[#ddd3c8] mt-1.5">
-                          {t(project.category)} &middot; {t(project.shortTagline)}
-                        </p>
-                      </div>
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setSlideIdx(idx)}
-                      className="block w-full text-center"
-                    >
-                      <ProjectVisualShowcase slug={project.slug} variant="overview" />
-                      <div className="pt-4 px-2">
-                        <span className="heading-b text-2xl text-white/90 block">
-                          {t(project.name)}
-                        </span>
-                      </div>
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <ProjectsCarousel3D headingAs="h2" />
       </section>
 
       {/* ═══ 4. SERVICES / CAPABILITIES (Simple line icon + title + 1-2 lines description) ═══ */}
