@@ -8,8 +8,9 @@ import type { ProjectData } from '../types/portfolio';
 import { RequestToViewModal } from './RequestToViewModal';
 
 interface ProjectTextureSpec {
+  slug: string;
   kind: 'mobile' | 'desktop';
-  screens: [string, string, string];
+  fallbackScreens: [string, string, string];
   glowPrimary: string;
   glowSecondary: string;
   bgTop: string;
@@ -18,43 +19,48 @@ interface ProjectTextureSpec {
 
 const PROJECT_SPECS: Record<string, ProjectTextureSpec> = {
   'fi-el-sekka': {
+    slug: 'fi-el-sekka',
     kind: 'mobile',
-    screens: ['/projects/fi-el-sekka/1.jpg', '/projects/fi-el-sekka/2.jpg', '/projects/fi-el-sekka/3.jpg'],
-    glowPrimary: 'rgba(217, 249, 43, 0.22)',
-    glowSecondary: 'rgba(246, 159, 51, 0.14)',
-    bgTop: '#12160c',
+    fallbackScreens: ['/projects/fi-el-sekka/1.jpg', '/projects/fi-el-sekka/2.jpg', '/projects/fi-el-sekka/3.jpg'],
+    glowPrimary: 'rgba(217, 249, 43, 0.28)',
+    glowSecondary: 'rgba(246, 159, 51, 0.16)',
+    bgTop: '#14190c',
     bgBottom: '#060708',
   },
   foubee: {
+    slug: 'foubee',
     kind: 'mobile',
-    screens: ['/projects/foubee/1.jpg', '/projects/foubee/2.jpg', '/projects/foubee/3.jpg'],
-    glowPrimary: 'rgba(37, 99, 235, 0.28)',
-    glowSecondary: 'rgba(249, 115, 22, 0.18)',
-    bgTop: '#0b1428',
-    bgBottom: '#06080f',
+    fallbackScreens: ['/projects/foubee/1.jpg', '/projects/foubee/2.jpg', '/projects/foubee/3.jpg'],
+    glowPrimary: 'rgba(37, 99, 235, 0.34)',
+    glowSecondary: 'rgba(249, 115, 22, 0.22)',
+    bgTop: '#0b162e',
+    bgBottom: '#060810',
   },
   foxus: {
+    slug: 'foxus',
     kind: 'mobile',
-    screens: ['/projects/foxus/1.jpg', '/projects/foxus/2.jpg', '/projects/foxus/3.jpg'],
-    glowPrimary: 'rgba(249, 115, 22, 0.26)',
-    glowSecondary: 'rgba(59, 130, 246, 0.16)',
-    bgTop: '#1b1009',
+    fallbackScreens: ['/projects/foxus/1.jpg', '/projects/foxus/2.jpg', '/projects/foxus/3.jpg'],
+    glowPrimary: 'rgba(249, 115, 22, 0.32)',
+    glowSecondary: 'rgba(59, 130, 246, 0.2)',
+    bgTop: '#211108',
     bgBottom: '#08070a',
   },
   tamayyoz: {
+    slug: 'tamayyoz',
     kind: 'desktop',
-    screens: ['/projects/tamayyoz/1.jpg', '/projects/tamayyoz/2.jpg', '/projects/tamayyoz/3.jpg'],
-    glowPrimary: 'rgba(250, 204, 21, 0.22)',
-    glowSecondary: 'rgba(246, 159, 51, 0.15)',
-    bgTop: '#19160a',
+    fallbackScreens: ['/projects/tamayyoz/1.jpg', '/projects/tamayyoz/2.jpg', '/projects/tamayyoz/3.jpg'],
+    glowPrimary: 'rgba(250, 204, 21, 0.26)',
+    glowSecondary: 'rgba(246, 159, 51, 0.16)',
+    bgTop: '#1c1809',
     bgBottom: '#070709',
   },
   'b2-souq': {
+    slug: 'b2-souq',
     kind: 'desktop',
-    screens: ['/projects/b2-souq/1.png', '/projects/b2-souq/2.png', '/projects/b2-souq/3.png'],
-    glowPrimary: 'rgba(29, 78, 216, 0.28)',
-    glowSecondary: 'rgba(250, 204, 21, 0.16)',
-    bgTop: '#0a1226',
+    fallbackScreens: ['/projects/b2-souq/1.png', '/projects/b2-souq/2.png', '/projects/b2-souq/3.png'],
+    glowPrimary: 'rgba(29, 78, 216, 0.34)',
+    glowSecondary: 'rgba(250, 204, 21, 0.18)',
+    bgTop: '#0a142c',
     bgBottom: '#06080e',
   },
 };
@@ -237,6 +243,95 @@ function drawWebFrame(
   ctx.restore();
 }
 
+async function loadFirstAvailable(candidates: string[]): Promise<HTMLImageElement | null> {
+  for (const src of candidates) {
+    try {
+      return await loadImage(src);
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
+function drawCustomSceneBackground(
+  ctx: CanvasRenderingContext2D,
+  slug: string,
+  W: number,
+  H: number
+) {
+  ctx.save();
+  if (slug === 'fi-el-sekka') {
+    // Express highway light trails & architectural bridge arc
+    ctx.strokeStyle = 'rgba(217, 249, 43, 0.14)';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, H * (0.58 + i * 0.04));
+      ctx.quadraticCurveTo(W * 0.5, H * (0.45 + i * 0.025), W, H * (0.64 + i * 0.03));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 1.15, W * 0.55, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+  } else if (slug === 'foubee') {
+    // Subtle honeycomb / playful geometric rings for child development
+    ctx.strokeStyle = 'rgba(96, 165, 250, 0.12)';
+    ctx.lineWidth = 1.8;
+    const hexR = 54;
+    for (let gx = 100; gx < W; gx += 170) {
+      for (let gy = 90; gy < H * 0.72; gy += 150) {
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (Math.PI / 3) * k;
+          const px = gx + hexR * Math.cos(a);
+          const py = gy + hexR * Math.sin(a);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+  } else if (slug === 'foxus') {
+    // Concentric marketplace radar / discovery pulse arcs
+    for (let r = 220; r <= 760; r += 110) {
+      ctx.strokeStyle = `rgba(249, 115, 22, ${0.16 - r / 6500})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(W * 0.5, H * 0.48, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (slug === 'tamayyoz') {
+    // Neo-Brutalist architectural dot & diagonal grid
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
+    for (let x = 60; x < W; x += 48) {
+      for (let y = 60; y < H * 0.75; y += 48) {
+        ctx.fillRect(x, y, 3, 3);
+      }
+    }
+  } else if (slug === 'b2-souq') {
+    // Clean isometric / perspective e-commerce grid
+    ctx.strokeStyle = 'rgba(59, 130, 246, 0.12)';
+    ctx.lineWidth = 1.2;
+    for (let x = -W * 0.2; x <= W * 1.2; x += 90) {
+      ctx.beginPath();
+      ctx.moveTo(W * 0.5 + (x - W * 0.5) * 0.4, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    for (let y = 120; y < H; y += 90) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
   const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
   const W = 1600;
@@ -246,36 +341,61 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
 
-  // 1. Moody atmospheric studio backdrop
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, spec.bgTop);
-  bg.addColorStop(0.65, '#0b0b0e');
-  bg.addColorStop(1, spec.bgBottom);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  // 1. Check if user dropped a custom bg.jpg / bg.png in public/assets/projects/<slug>/
+  const customBg = await loadFirstAvailable([
+    `/assets/projects/${slug}/bg.jpg`,
+    `/assets/projects/${slug}/bg.png`,
+    `/assets/projects/${slug}/bg.webp`,
+  ]);
 
-  // Studio horizon glow
-  const glow1 = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.48, 680);
-  glow1.addColorStop(0, spec.glowPrimary);
-  glow1.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow1;
-  ctx.fillRect(0, 0, W, H);
+  if (customBg) {
+    ctx.drawImage(customBg, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(6, 6, 10, 0.42)';
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, spec.bgTop);
+    bg.addColorStop(0.65, '#0b0b0e');
+    bg.addColorStop(1, spec.bgBottom);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
 
-  const glow2 = ctx.createRadialGradient(W * 0.25, H * 0.72, 20, W * 0.25, H * 0.72, 460);
-  glow2.addColorStop(0, spec.glowSecondary);
-  glow2.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow2;
-  ctx.fillRect(0, 0, W, H);
+    const glow1 = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.48, 680);
+    glow1.addColorStop(0, spec.glowPrimary);
+    glow1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, W, H);
 
-  // Subtle architectural studio horizon line
+    const glow2 = ctx.createRadialGradient(W * 0.25, H * 0.72, 20, W * 0.25, H * 0.72, 460);
+    glow2.addColorStop(0, spec.glowSecondary);
+    glow2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, W, H);
+
+    drawCustomSceneBackground(ctx, slug, W, H);
+  }
+
+  // Subtle architectural studio floor reflection
   const floorGrad = ctx.createLinearGradient(0, H * 0.74, 0, H);
-  floorGrad.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
+  floorGrad.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
   floorGrad.addColorStop(0.02, 'rgba(0, 0, 0, 0.35)');
-  floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.75)');
+  floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.78)');
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, H * 0.74, W, H * 0.26);
 
-  const imgs = await Promise.all(spec.screens.map(loadImage));
+  // Load high-res screens from public/assets/projects/<slug>/ if present, otherwise fallback
+  const imgs = (
+    await Promise.all(
+      [1, 2, 3].map((n, idx) =>
+        loadFirstAvailable([
+          `/assets/projects/${slug}/${n}.png`,
+          `/assets/projects/${slug}/${n}.jpg`,
+          `/assets/projects/${slug}/${n}.webp`,
+          spec.fallbackScreens[idx],
+        ])
+      )
+    )
+  ).filter((im): im is HTMLImageElement => im !== null);
 
   if (spec.kind === 'mobile') {
     // 3 sleek iPhones (center elevated & larger, left/right flanking)
