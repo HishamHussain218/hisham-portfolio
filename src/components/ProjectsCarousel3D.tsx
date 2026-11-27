@@ -172,14 +172,25 @@ function drawPhoneDevice(
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
   ctx.stroke();
 
-  // Clip inner screen & draw real UI image
+  // Clip inner screen & draw real UI image preserving aspect ratio (cover-top)
   const sx = x + bezel;
   const sy = y + bezel;
   const sw = w - bezel * 2;
   const sh = h - bezel * 2;
   roundRectPath(ctx, sx, sy, sw, sh, innerR);
   ctx.clip();
-  ctx.drawImage(img, sx, sy, sw, sh);
+  const imgAspect = img.width / img.height;
+  const boxAspect = sw / sh;
+  let drawW = sw;
+  let drawH = sh;
+  if (imgAspect > boxAspect) {
+    drawH = sh;
+    drawW = sh * imgAspect;
+  } else {
+    drawW = sw;
+    drawH = sw / imgAspect;
+  }
+  ctx.drawImage(img, sx + (sw - drawW) / 2, sy, drawW, drawH);
 
   // Subtle screen glass reflection
   const sheen = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
