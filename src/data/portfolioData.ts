@@ -18,6 +18,8 @@ export const DESIGNER_PROFILE = {
     ar: 'أصمم تطبيقات الموبايل ومنصات الويب من البداية للنهاية باللغتين العربية (RTL) والإنجليزية، وأختبرها مع مستخدمين حقيقيين.',
   } satisfies LocalizedText,
   email: 'hishamhussain744@gmail.com',
+  whatsapp: '201006594267',
+  whatsappDisplay: '+20 100 659 4267',
   copyrightYear: '2026',
 };
 

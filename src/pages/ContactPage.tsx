@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Lock, Mail } from 'lucide-react';
+import { Check, Copy, Lock, Mail, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DESIGNER_PROFILE, PROJECTS, UI_COPY } from '../data/portfolioData';
 import type { ProjectData } from '../types/portfolio';
@@ -119,6 +119,15 @@ export function ContactPage() {
               {copied ? <Check size={14} className="text-[#6aff6a]" /> : <Copy size={14} />}
               <span>{copied ? t(UI_COPY.actions.copied) : t(UI_COPY.actions.copyEmail)}</span>
             </button>
+            <a
+              href={`https://wa.me/${DESIGNER_PROFILE.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#6aff6a]/40 text-xs sm:text-sm text-[#6aff6a] hover:border-[#6aff6a] hover:text-white transition-colors"
+            >
+              <MessageCircle size={15} />
+              <span dir="ltr">{DESIGNER_PROFILE.whatsappDisplay}</span>
+            </a>
           </div>
         </div>
       </section>

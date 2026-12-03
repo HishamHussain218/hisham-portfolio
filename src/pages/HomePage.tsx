@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Layers, Mail, Smartphone, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Layers, Mail, MessageCircle, Smartphone, Users } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
@@ -237,13 +237,24 @@ function ContactFormInline() {
           <span>{t(UI_COPY.actions.sendMessage)}</span>
         </button>
 
-        <a
-          href={`mailto:${DESIGNER_PROFILE.email}`}
-          dir="ltr"
-          className="text-sm text-[#f2af71] hover:text-white underline underline-offset-4 transition-colors"
-        >
-          {DESIGNER_PROFILE.email}
-        </a>
+        <div className="flex flex-wrap items-center justify-center gap-5">
+          <a
+            href={`mailto:${DESIGNER_PROFILE.email}`}
+            dir="ltr"
+            className="text-sm text-[#f2af71] hover:text-white underline underline-offset-4 transition-colors"
+          >
+            {DESIGNER_PROFILE.email}
+          </a>
+          <a
+            href={`https://wa.me/${DESIGNER_PROFILE.whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm text-[#6aff6a] hover:text-white transition-colors"
+          >
+            <MessageCircle size={15} />
+            <span>{t({ en: 'WhatsApp', ar: 'واتساب' })}</span>
+          </a>
+        </div>
       </div>
 
       {submitted && (

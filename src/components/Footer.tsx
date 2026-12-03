@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Copy, Mail } from 'lucide-react';
+import { Check, Copy, Mail, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DESIGNER_PROFILE, UI_COPY } from '../data/portfolioData';
 import { BrandLogo } from './BrandLogo';
@@ -43,7 +43,16 @@ export function Footer() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`https://wa.me/${DESIGNER_PROFILE.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-[#6aff6a] hover:text-white transition-colors px-4 py-2 rounded-full border border-[#6aff6a]/35 hover:border-[#6aff6a]"
+            >
+              <MessageCircle size={15} />
+              <span>{t({ en: 'WhatsApp', ar: 'واتساب' })}</span>
+            </a>
             <a
               href={`mailto:${DESIGNER_PROFILE.email}`}
               className="inline-flex items-center gap-2 text-sm text-[#ffc369] hover:text-white transition-colors px-4 py-2 rounded-full border border-[#f69f33]/40 hover:border-[#f69f33]"
