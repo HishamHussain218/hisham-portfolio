@@ -376,18 +376,16 @@ function drawCustomSceneBackground(
 
 async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
   const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
-  const W = 2048;
-  const H = 2048;
+  // Native 16:10.4 ratio at 2x Retina resolution (3200x2080) with zero Y-axis stretch
+  const W = 3200;
+  const H = 2080;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  // Scale drawing coordinates from logical 2048x1332 into power-of-two 2048x2048 for hardware mipmaps
-  ctx.save();
-  ctx.scale(1, H / 1332);
-  const logicalH = 1332;
+  const logicalH = H;
 
   // 1. Check if user dropped a custom bg.jpg / bg.png in public/assets/projects/<slug>/
   const customBg = await loadFirstAvailable([
@@ -447,22 +445,21 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
 
   if (spec.kind === 'mobile') {
     // 3 sleek iPhones (center elevated & larger, left/right flanking)
-    const sideW = 390;
-    const sideH = 850;
-    const centerW = 436;
-    const centerH = 948;
+    const sideW = 610;
+    const sideH = 1330;
+    const centerW = 680;
+    const centerH = 1480;
 
-    drawPhoneDevice(ctx, imgs[0], 300, 262, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[2], W - 300 - sideW, 262, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 176, centerW, centerH);
+    drawPhoneDevice(ctx, imgs[0], 460, 410, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[2], W - 460 - sideW, 410, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 275, centerW, centerH);
   } else {
-    // Single crisp large centered Desktop Display frame using high-res 1.png (no blurry 326px side crops)
-    const mainW = 1380;
-    const mainH = 980;
-    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 168, mainW, mainH);
+    // Single crisp large centered Desktop Display frame using high-res 1.png
+    const mainW = 2280;
+    const mainH = 1620;
+    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 230, mainW, mainH);
   }
 
-  ctx.restore();
   return canvas;
 }
 
@@ -565,8 +562,8 @@ export function ProjectsCarousel3D({
         const tex = new THREE.CanvasTexture(cardCanvas);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(16, renderer?.capabilities.getMaxAnisotropy() || 8);
-        tex.generateMipmaps = true;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
         tex.needsUpdate = true;
         mat.uniforms.uTexture.value = tex;
