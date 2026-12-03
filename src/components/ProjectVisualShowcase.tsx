@@ -77,7 +77,7 @@ const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
   'solutions-castle': {
     screens: [
       '/assets/projects/solutions-castle/1.png',
-      '/assets/projects/solutions-castle/1.png',
+      '/assets/projects/solutions-castle/2.png',
       '/assets/projects/solutions-castle/1.png',
     ],
     kind: 'desktop',
