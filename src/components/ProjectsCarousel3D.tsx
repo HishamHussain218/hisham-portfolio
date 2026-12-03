@@ -385,7 +385,6 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  const logicalH = H;
 
   // Load high-res screens first so we can derive a lush blurred ambient backdrop from the project's own UI
   const imgs = (
