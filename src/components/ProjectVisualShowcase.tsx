@@ -8,6 +8,7 @@ interface ProjectBoardConfig {
   screens: [string, string, string];
   kind: 'mobile' | 'desktop';
   accent: string;
+  secondary: string;
   bgFrom: string;
   bgTo: string;
 }
@@ -21,8 +22,9 @@ const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
     ],
     kind: 'mobile',
     accent: '#d9f92b',
-    bgFrom: '#14190c',
-    bgTo: '#060708',
+    secondary: '#38bdf8',
+    bgFrom: '#243010',
+    bgTo: '#101812',
   },
   foubee: {
     screens: [
@@ -31,9 +33,10 @@ const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
       '/assets/projects/foubee/3.png',
     ],
     kind: 'mobile',
-    accent: '#2563eb',
-    bgFrom: '#0b162e',
-    bgTo: '#060810',
+    accent: '#3b82f6',
+    secondary: '#f97316',
+    bgFrom: '#162d66',
+    bgTo: '#1e1b4b',
   },
   foxus: {
     screens: [
@@ -43,8 +46,9 @@ const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
     ],
     kind: 'mobile',
     accent: '#f97316',
-    bgFrom: '#211108',
-    bgTo: '#08070a',
+    secondary: '#3b82f6',
+    bgFrom: '#4a1d0b',
+    bgTo: '#1c1229',
   },
   tamayyoz: {
     screens: [
@@ -54,8 +58,9 @@ const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
     ],
     kind: 'desktop',
     accent: '#facc15',
-    bgFrom: '#1c1809',
-    bgTo: '#070709',
+    secondary: '#8b5cf6',
+    bgFrom: '#3a2e0b',
+    bgTo: '#18142b',
   },
   'b2-souq': {
     screens: [
@@ -64,9 +69,10 @@ const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
       '/projects/b2-souq/3.png',
     ],
     kind: 'desktop',
-    accent: '#1d4ed8',
-    bgFrom: '#0a142c',
-    bgTo: '#06080e',
+    accent: '#2563eb',
+    secondary: '#facc15',
+    bgFrom: '#102a6b',
+    bgTo: '#0f172a',
   },
 };
 
@@ -81,12 +87,26 @@ export function ProjectVisualShowcase({
     <div
       className={`relative w-full overflow-hidden rounded-3xl flex items-center justify-center p-6 sm:p-10 md:p-14 ${className}`}
       style={{
-        background: `radial-gradient(circle at 50% 45%, ${cfg.bgFrom} 0%, ${cfg.bgTo} 85%)`,
+        background: `linear-gradient(135deg, ${cfg.bgFrom} 0%, ${cfg.bgTo} 65%, #12101a 100%)`,
       }}
     >
+      {/* Blurred ambient wash derived from the project's primary UI */}
+      <img
+        src={cfg.screens[0]}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl saturate-150 opacity-40"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-[#0c0c12]/30" />
+
+      {/* Vibrant color-matched blurred orbs */}
       <div
-        className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full blur-[120px] opacity-25"
+        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] opacity-40"
         style={{ backgroundColor: cfg.accent }}
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full blur-[120px] opacity-30"
+        style={{ backgroundColor: cfg.secondary }}
       />
 
       {cfg.kind === 'mobile' ? (
@@ -96,13 +116,13 @@ export function ProjectVisualShowcase({
               src={cfg.screens[1]}
               alt={`${slug} screen 2`}
               loading="lazy"
-              className="w-[45%] max-w-[245px] h-auto rounded-[28px] ring-1 ring-white/15 shadow-[0_32px_80px_rgba(0,0,0,0.9)] -translate-y-2"
+              className="w-[45%] max-w-[245px] h-auto rounded-[28px] ring-1 ring-white/20 shadow-[0_32px_80px_rgba(0,0,0,0.85)] -translate-y-2"
             />
             <img
               src={cfg.screens[2]}
               alt={`${slug} screen 3`}
               loading="lazy"
-              className="w-[45%] max-w-[245px] h-auto rounded-[28px] ring-1 ring-white/15 shadow-[0_32px_80px_rgba(0,0,0,0.9)] translate-y-3"
+              className="w-[45%] max-w-[245px] h-auto rounded-[28px] ring-1 ring-white/20 shadow-[0_32px_80px_rgba(0,0,0,0.85)] translate-y-3"
             />
           </div>
         ) : (
@@ -111,19 +131,19 @@ export function ProjectVisualShowcase({
               src={cfg.screens[0]}
               alt={`${slug} screen 1`}
               loading="lazy"
-              className="w-[29%] max-w-[210px] h-auto rounded-[24px] ring-1 ring-white/15 shadow-[0_28px_70px_rgba(0,0,0,0.9)] translate-y-3 opacity-95"
+              className="w-[29%] max-w-[210px] h-auto rounded-[24px] ring-1 ring-white/20 shadow-[0_28px_70px_rgba(0,0,0,0.85)] translate-y-3 opacity-95"
             />
             <img
               src={cfg.screens[1]}
               alt={`${slug} screen 2`}
               loading="lazy"
-              className="w-[33%] max-w-[240px] h-auto rounded-[26px] ring-1 ring-white/20 shadow-[0_34px_90px_rgba(0,0,0,0.95)] -translate-y-2 z-10"
+              className="w-[33%] max-w-[240px] h-auto rounded-[26px] ring-1 ring-white/25 shadow-[0_34px_90px_rgba(0,0,0,0.9)] -translate-y-2 z-10"
             />
             <img
               src={cfg.screens[2]}
               alt={`${slug} screen 3`}
               loading="lazy"
-              className="w-[29%] max-w-[210px] h-auto rounded-[24px] ring-1 ring-white/15 shadow-[0_28px_70px_rgba(0,0,0,0.9)] translate-y-3 opacity-95"
+              className="w-[29%] max-w-[210px] h-auto rounded-[24px] ring-1 ring-white/20 shadow-[0_28px_70px_rgba(0,0,0,0.85)] translate-y-3 opacity-95"
             />
           </div>
         )
@@ -133,13 +153,13 @@ export function ProjectVisualShowcase({
             src={cfg.screens[1]}
             alt={`${slug} web view 2`}
             loading="lazy"
-            className="w-[48%] max-w-[400px] h-auto rounded-xl ring-1 ring-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.9)] -translate-y-1"
+            className="w-[48%] max-w-[400px] h-auto rounded-xl ring-1 ring-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.85)] -translate-y-1"
           />
           <img
             src={cfg.screens[2]}
             alt={`${slug} web view 3`}
             loading="lazy"
-            className="w-[48%] max-w-[400px] h-auto rounded-xl ring-1 ring-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.9)] translate-y-2"
+            className="w-[48%] max-w-[400px] h-auto rounded-xl ring-1 ring-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.85)] translate-y-2"
           />
         </div>
       ) : (
@@ -148,7 +168,7 @@ export function ProjectVisualShowcase({
             src={cfg.screens[0]}
             alt={`${slug} primary screen`}
             loading="lazy"
-            className="w-full h-auto rounded-2xl ring-1 ring-white/15 shadow-[0_34px_90px_rgba(0,0,0,0.92)]"
+            className="w-full h-auto rounded-2xl ring-1 ring-white/20 shadow-[0_34px_90px_rgba(0,0,0,0.88)]"
           />
         </div>
       )}

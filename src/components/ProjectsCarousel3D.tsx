@@ -22,46 +22,46 @@ const PROJECT_SPECS: Record<string, ProjectTextureSpec> = {
     slug: 'fi-el-sekka',
     kind: 'mobile',
     fallbackScreens: ['/projects/fi-el-sekka/1.jpg', '/projects/fi-el-sekka/2.jpg', '/projects/fi-el-sekka/3.jpg'],
-    glowPrimary: 'rgba(217, 249, 43, 0.28)',
-    glowSecondary: 'rgba(246, 159, 51, 0.16)',
-    bgTop: '#14190c',
-    bgBottom: '#060708',
+    glowPrimary: 'rgba(217, 249, 43, 0.45)',
+    glowSecondary: 'rgba(56, 189, 248, 0.28)',
+    bgTop: '#243010',
+    bgBottom: '#101812',
   },
   foubee: {
     slug: 'foubee',
     kind: 'mobile',
     fallbackScreens: ['/projects/foubee/1.jpg', '/projects/foubee/2.jpg', '/projects/foubee/3.jpg'],
-    glowPrimary: 'rgba(37, 99, 235, 0.34)',
-    glowSecondary: 'rgba(249, 115, 22, 0.22)',
-    bgTop: '#0b162e',
-    bgBottom: '#060810',
+    glowPrimary: 'rgba(59, 130, 246, 0.5)',
+    glowSecondary: 'rgba(249, 115, 22, 0.42)',
+    bgTop: '#162d66',
+    bgBottom: '#1e1b4b',
   },
   foxus: {
     slug: 'foxus',
     kind: 'mobile',
     fallbackScreens: ['/projects/foxus/1.jpg', '/projects/foxus/2.jpg', '/projects/foxus/3.jpg'],
-    glowPrimary: 'rgba(249, 115, 22, 0.32)',
-    glowSecondary: 'rgba(59, 130, 246, 0.2)',
-    bgTop: '#211108',
-    bgBottom: '#08070a',
+    glowPrimary: 'rgba(249, 115, 22, 0.5)',
+    glowSecondary: 'rgba(59, 130, 246, 0.34)',
+    bgTop: '#4a1d0b',
+    bgBottom: '#1c1229',
   },
   tamayyoz: {
     slug: 'tamayyoz',
     kind: 'desktop',
     fallbackScreens: ['/projects/tamayyoz/1.jpg', '/projects/tamayyoz/2.jpg', '/projects/tamayyoz/3.jpg'],
-    glowPrimary: 'rgba(250, 204, 21, 0.26)',
-    glowSecondary: 'rgba(246, 159, 51, 0.16)',
-    bgTop: '#1c1809',
-    bgBottom: '#070709',
+    glowPrimary: 'rgba(250, 204, 21, 0.44)',
+    glowSecondary: 'rgba(139, 92, 246, 0.32)',
+    bgTop: '#3a2e0b',
+    bgBottom: '#18142b',
   },
   'b2-souq': {
     slug: 'b2-souq',
     kind: 'desktop',
     fallbackScreens: ['/projects/b2-souq/1.png', '/projects/b2-souq/2.png', '/projects/b2-souq/3.png'],
-    glowPrimary: 'rgba(29, 78, 216, 0.34)',
-    glowSecondary: 'rgba(250, 204, 21, 0.18)',
-    bgTop: '#0a142c',
-    bgBottom: '#06080e',
+    glowPrimary: 'rgba(37, 99, 235, 0.54)',
+    glowSecondary: 'rgba(250, 204, 21, 0.36)',
+    bgTop: '#102a6b',
+    bgBottom: '#0f172a',
   },
 };
 
@@ -387,49 +387,7 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
   ctx.imageSmoothingQuality = 'high';
   const logicalH = H;
 
-  // 1. Check if user dropped a custom bg.jpg / bg.png in public/assets/projects/<slug>/
-  const customBg = await loadFirstAvailable([
-    `/assets/projects/${slug}/bg.jpg`,
-    `/assets/projects/${slug}/bg.png`,
-    `/assets/projects/${slug}/bg.webp`,
-  ]);
-
-  if (customBg) {
-    ctx.drawImage(customBg, 0, 0, W, logicalH);
-    ctx.fillStyle = 'rgba(6, 6, 10, 0.42)';
-    ctx.fillRect(0, 0, W, logicalH);
-  } else {
-    const bg = ctx.createLinearGradient(0, 0, 0, logicalH);
-    bg.addColorStop(0, spec.bgTop);
-    bg.addColorStop(0.65, '#0b0b0e');
-    bg.addColorStop(1, spec.bgBottom);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, logicalH);
-
-    const glow1 = ctx.createRadialGradient(W * 0.5, logicalH * 0.45, 40, W * 0.5, logicalH * 0.48, 680);
-    glow1.addColorStop(0, spec.glowPrimary);
-    glow1.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow1;
-    ctx.fillRect(0, 0, W, logicalH);
-
-    const glow2 = ctx.createRadialGradient(W * 0.25, logicalH * 0.72, 20, W * 0.25, logicalH * 0.72, 460);
-    glow2.addColorStop(0, spec.glowSecondary);
-    glow2.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, W, logicalH);
-
-    drawCustomSceneBackground(ctx, slug, W, logicalH);
-  }
-
-  // Subtle architectural studio floor reflection
-  const floorGrad = ctx.createLinearGradient(0, logicalH * 0.74, 0, logicalH);
-  floorGrad.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
-  floorGrad.addColorStop(0.02, 'rgba(0, 0, 0, 0.35)');
-  floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0.78)');
-  ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, logicalH * 0.74, W, logicalH * 0.26);
-
-  // Load high-res screens from public/assets/projects/<slug>/ if present, otherwise fallback
+  // Load high-res screens first so we can derive a lush blurred ambient backdrop from the project's own UI
   const imgs = (
     await Promise.all(
       [1, 2, 3].map((n, idx) =>
@@ -442,6 +400,66 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
       )
     )
   ).filter((im): im is HTMLImageElement => im !== null);
+
+  // 1. Check if user dropped a custom bg.jpg / bg.png in public/assets/projects/<slug>/
+  const customBg = await loadFirstAvailable([
+    `/assets/projects/${slug}/bg.jpg`,
+    `/assets/projects/${slug}/bg.png`,
+    `/assets/projects/${slug}/bg.webp`,
+  ]);
+
+  if (customBg) {
+    ctx.save();
+    ctx.filter = 'blur(28px)';
+    ctx.drawImage(customBg, -60, -60, W + 120, H + 120);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(10, 10, 16, 0.35)';
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    // Rich color-matched atmospheric gradient base
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, spec.bgTop);
+    bg.addColorStop(0.55, spec.bgBottom);
+    bg.addColorStop(1, '#12101a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Softly blurred, saturated ambient wash of the app's own primary screen behind the devices
+    if (imgs[0]) {
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.filter = 'blur(90px) saturate(165%)';
+      ctx.drawImage(imgs[0], -160, -160, W + 320, H + 320);
+      ctx.restore();
+    }
+
+    // Frosted dark-tinted veil so devices pop with crisp contrast
+    ctx.fillStyle = 'rgba(12, 12, 18, 0.32)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Vibrant blurred bokeh / spotlight orbs matched to the project palette
+    const glow1 = ctx.createRadialGradient(W * 0.3, H * 0.32, 40, W * 0.3, H * 0.32, 1100);
+    glow1.addColorStop(0, spec.glowPrimary);
+    glow1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow2 = ctx.createRadialGradient(W * 0.74, H * 0.68, 30, W * 0.74, H * 0.68, 980);
+    glow2.addColorStop(0, spec.glowSecondary);
+    glow2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, W, H);
+
+    drawCustomSceneBackground(ctx, slug, W, H);
+  }
+
+  // Subtle frosted floor gradient for depth
+  const floorGrad = ctx.createLinearGradient(0, H * 0.76, 0, H);
+  floorGrad.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
+  floorGrad.addColorStop(0.03, 'rgba(8, 8, 14, 0.25)');
+  floorGrad.addColorStop(1, 'rgba(6, 6, 12, 0.55)');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, H * 0.76, W, H * 0.24);
 
   if (spec.kind === 'mobile') {
     // 3 sleek iPhones (center elevated & larger, left/right flanking)
