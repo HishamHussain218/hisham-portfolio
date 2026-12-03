@@ -108,12 +108,16 @@ const FRAGMENT_SHADER = `
     if (alphaMask < 0.01) discard;
 
     // Horizontal RGB chromatic aberration (zero at center, vivid on off-center cards)
+    vec4 centerSample = texture2D(uTexture, clamp(vUv, 0.001, 0.999));
     float r = texture2D(uTexture, clamp(vUv + vec2(-uChromatic, 0.0), 0.001, 0.999)).r;
-    float g = texture2D(uTexture, clamp(vUv, 0.001, 0.999)).g;
+    float g = centerSample.g;
     float b = texture2D(uTexture, clamp(vUv + vec2(uChromatic, 0.0), 0.001, 0.999)).b;
+    float aR = texture2D(uTexture, clamp(vUv + vec2(-uChromatic, 0.0), 0.001, 0.999)).a;
+    float aB = texture2D(uTexture, clamp(vUv + vec2(uChromatic, 0.0), 0.001, 0.999)).a;
+    float texAlpha = max(centerSample.a, max(aR, aB));
 
     vec3 col = vec3(r, g, b) * uBrightness;
-    gl_FragColor = vec4(col, uOpacity * alphaMask);
+    gl_FragColor = vec4(col, texAlpha * uOpacity * alphaMask);
   }
 `;
 
@@ -305,84 +309,6 @@ async function loadFirstAvailable(candidates: string[]): Promise<HTMLImageElemen
   return null;
 }
 
-function drawCustomSceneBackground(
-  ctx: CanvasRenderingContext2D,
-  slug: string,
-  W: number,
-  H: number
-) {
-  ctx.save();
-  if (slug === 'fi-el-sekka') {
-    // Express highway light trails & architectural bridge arc
-    ctx.strokeStyle = 'rgba(217, 249, 43, 0.14)';
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, H * (0.58 + i * 0.04));
-      ctx.quadraticCurveTo(W * 0.5, H * (0.45 + i * 0.025), W, H * (0.64 + i * 0.03));
-      ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(W * 0.5, H * 1.15, W * 0.55, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-  } else if (slug === 'foubee') {
-    // Subtle honeycomb / playful geometric rings for child development
-    ctx.strokeStyle = 'rgba(96, 165, 250, 0.12)';
-    ctx.lineWidth = 1.8;
-    const hexR = 54;
-    for (let gx = 100; gx < W; gx += 170) {
-      for (let gy = 90; gy < H * 0.72; gy += 150) {
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = (Math.PI / 3) * k;
-          const px = gx + hexR * Math.cos(a);
-          const py = gy + hexR * Math.sin(a);
-          if (k === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.stroke();
-      }
-    }
-  } else if (slug === 'foxus') {
-    // Concentric marketplace radar / discovery pulse arcs
-    for (let r = 220; r <= 760; r += 110) {
-      ctx.strokeStyle = `rgba(249, 115, 22, ${0.16 - r / 6500})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(W * 0.5, H * 0.48, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  } else if (slug === 'tamayyoz') {
-    // Neo-Brutalist architectural dot & diagonal grid
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
-    for (let x = 60; x < W; x += 48) {
-      for (let y = 60; y < H * 0.75; y += 48) {
-        ctx.fillRect(x, y, 3, 3);
-      }
-    }
-  } else if (slug === 'b2-souq') {
-    // Clean isometric / perspective e-commerce grid
-    ctx.strokeStyle = 'rgba(59, 130, 246, 0.12)';
-    ctx.lineWidth = 1.2;
-    for (let x = -W * 0.2; x <= W * 1.2; x += 90) {
-      ctx.beginPath();
-      ctx.moveTo(W * 0.5 + (x - W * 0.5) * 0.4, 0);
-      ctx.lineTo(x, H);
-      ctx.stroke();
-    }
-    for (let y = 120; y < H; y += 90) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
 async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
   const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
   // Native 16:10.4 ratio at 2x Retina resolution (3200x2080) with zero Y-axis stretch
@@ -409,90 +335,29 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
     )
   ).filter((im): im is HTMLImageElement => im !== null);
 
-  // 1. Check if user dropped a custom bg.jpg / bg.png in public/assets/projects/<slug>/
-  const customBg = await loadFirstAvailable([
-    `/assets/projects/${slug}/bg.jpg`,
-    `/assets/projects/${slug}/bg.png`,
-    `/assets/projects/${slug}/bg.webp`,
-  ]);
-
-  if (customBg) {
-    ctx.save();
-    ctx.filter = 'blur(28px)';
-    ctx.drawImage(customBg, -60, -60, W + 120, H + 120);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(10, 10, 16, 0.35)';
-    ctx.fillRect(0, 0, W, H);
-  } else {
-    // Rich color-matched atmospheric gradient base
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, spec.bgTop);
-    bg.addColorStop(0.55, spec.bgBottom);
-    bg.addColorStop(1, '#12101a');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // Softly blurred, saturated ambient wash of the app's own primary screen behind the devices
-    if (imgs[0]) {
-      ctx.save();
-      ctx.globalAlpha = 0.42;
-      ctx.filter = 'blur(90px) saturate(165%)';
-      ctx.drawImage(imgs[0], -160, -160, W + 320, H + 320);
-      ctx.restore();
-    }
-
-    // Frosted dark-tinted veil so devices pop with crisp contrast
-    ctx.fillStyle = 'rgba(12, 12, 18, 0.32)';
-    ctx.fillRect(0, 0, W, H);
-
-    // Vibrant blurred bokeh / spotlight orbs matched to the project palette
-    const glow1 = ctx.createRadialGradient(W * 0.3, H * 0.32, 40, W * 0.3, H * 0.32, 1100);
-    glow1.addColorStop(0, spec.glowPrimary);
-    glow1.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow1;
-    ctx.fillRect(0, 0, W, H);
-
-    const glow2 = ctx.createRadialGradient(W * 0.74, H * 0.68, 30, W * 0.74, H * 0.68, 980);
-    glow2.addColorStop(0, spec.glowSecondary);
-    glow2.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, W, H);
-
-    drawCustomSceneBackground(ctx, slug, W, H);
-  }
-
-  // Subtle frosted floor gradient for depth
-  const floorGrad = ctx.createLinearGradient(0, H * 0.76, 0, H);
-  floorGrad.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
-  floorGrad.addColorStop(0.03, 'rgba(8, 8, 14, 0.25)');
-  floorGrad.addColorStop(1, 'rgba(6, 6, 12, 0.55)');
-  ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, H * 0.76, W, H * 0.24);
+  // Transparent canvas background — zero black box behind the screens
+  ctx.clearRect(0, 0, W, H);
 
   if (spec.kind === 'mobile' && imgs.length >= 3) {
-    // 3 sleek iPhones (center elevated & larger, left/right flanking)
-    const sideW = 610;
-    const sideH = 1330;
-    const centerW = 680;
-    const centerH = 1480;
+    // 3 large floating iPhones directly in 3D space (center elevated & larger)
+    const sideW = 740;
+    const sideH = 1610;
+    const centerW = 840;
+    const centerH = 1830;
 
-    drawPhoneDevice(ctx, imgs[0], 460, 410, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[2], W - 460 - sideW, 410, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 275, centerW, centerH);
+    drawPhoneDevice(ctx, imgs[0], 180, 290, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[2], W - 180 - sideW, 290, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 120, centerW, centerH);
   } else if (imgs[0]) {
-    // Single crisp large centered Desktop Display frame using high-res 1.png
-    const mainW = 2280;
-    const mainH = 1620;
-    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 230, mainW, mainH);
+    // Crisp full-bleed Desktop Display frame with zero black outer box
+    const mainW = 2960;
+    const mainH = 1940;
+    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 70, mainW, mainH);
   } else {
-    // Clean studio placeholder card when screenshot hasn't been added yet
     ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    roundRectPath(ctx, (W - 2280) / 2, 230, 2280, 1620, 40);
+    roundRectPath(ctx, (W - 2600) / 2, 160, 2600, 1760, 40);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 4;
-    ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.font = '600 96px sans-serif';
     ctx.textAlign = 'center';

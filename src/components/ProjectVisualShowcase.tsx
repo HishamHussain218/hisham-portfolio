@@ -96,31 +96,7 @@ export function ProjectVisualShowcase({
   const cfg = PROJECT_BOARDS[slug] ?? PROJECT_BOARDS['fi-el-sekka'];
 
   return (
-    <div
-      className={`relative w-full overflow-hidden rounded-3xl flex items-center justify-center p-6 sm:p-10 md:p-14 ${className}`}
-      style={{
-        background: `linear-gradient(135deg, ${cfg.bgFrom} 0%, ${cfg.bgTo} 65%, #12101a 100%)`,
-      }}
-    >
-      {/* Blurred ambient wash derived from the project's primary UI */}
-      <img
-        src={cfg.screens[0]}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-125 blur-3xl saturate-150 opacity-40"
-      />
-      <div className="pointer-events-none absolute inset-0 bg-[#0c0c12]/30" />
-
-      {/* Vibrant color-matched blurred orbs */}
-      <div
-        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] opacity-40"
-        style={{ backgroundColor: cfg.accent }}
-      />
-      <div
-        className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full blur-[120px] opacity-30"
-        style={{ backgroundColor: cfg.secondary }}
-      />
-
+    <div className={`relative w-full flex items-center justify-center py-4 sm:py-6 ${className}`}>
       {cfg.kind === 'mobile' ? (
         variant === 'flow' ? (
           <div className="relative z-10 flex items-center justify-center gap-6 sm:gap-10 w-full max-w-[600px]">
