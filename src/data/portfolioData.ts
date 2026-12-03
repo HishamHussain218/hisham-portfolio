@@ -535,6 +535,84 @@ export const PROJECTS: ProjectData[] = [
       },
     ],
   },
+  {
+    slug: 'solutions-castle',
+    indexLabel: '06',
+    name: { en: 'Solutions Castle', ar: 'سوليوشنز كاسل — Solutions Castle' },
+    shortTagline: {
+      en: 'Corporate Training & IT/AI Consultancy Platform',
+      ar: 'منصة التدريب المؤسسي واستشارات الـ IT والذكاء الاصطناعي',
+    },
+    category: {
+      en: 'Corporate Training & IT/AI Consultancy',
+      ar: 'التدريب المؤسسي واستشارات الـ IT والذكاء الاصطناعي',
+    },
+    platform: { en: 'Web Platform', ar: 'منصة وموقع ويب' },
+    uiLanguage: { en: 'Bilingual (AR & EN)', ar: 'ثنائي اللغة (عربي RTL وإنجليزي)' },
+    description: {
+      en: 'Solutions Castle is a corporate training and IT/AI consultancy platform serving enterprises and individuals across the UAE, KSA, and Egypt. The website pairs institutional authority with a modern digital structure to showcase specialized AI consulting domains alongside accredited training tracks. Its experience streamlines service discovery for both B2B organizations and B2C learners, reinforced by regional and global certifications.',
+      ar: 'منصة وموقع شركة للتدريب المؤسسي واستشارات تكنولوجيا المعلومات والذكاء الاصطناعي، تخدم الشركات والأفراد في الإمارات والسعودية ومصر. يجمع الموقع بين الطابع المؤسسي الموثوق والهيكلة الرقمية الحديثة لعرض مجالات الاستشارات التقنية ومسارات التدريب المعتمدة، مع تجربة تصفح واضحة تسهل الوصول للخدمات لقطاع الأعمال (B2B) والأفراد (B2C) مدعومة بالاعتمادات الإقليمية والدولية.',
+    },
+    accentHex: '#0ea5e9',
+    secondaryHex: '#f59e0b',
+    surfaceMode: 'light',
+    highlights: [
+      {
+        en: 'Dual B2B & B2C Routing Cards on Home',
+        ar: 'مسار مزدوج (B2B & B2C) ببطاقات توجيه واضحة في الرئيسية',
+      },
+      {
+        en: '5 Specialized IT & AI Consulting Domains',
+        ar: 'صفحة حلول الـ IT والذكاء الاصطناعي بـ 5 مجالات استشارية منظمة',
+      },
+      {
+        en: 'Accreditations: KHDA, CPD, ICV & Certified Oracle Partner',
+        ar: 'قسم الاعتمادات والموثوقية (KHDA، CPD، ICV، Certified Oracle Partner)',
+      },
+      {
+        en: 'Accredited Training Tracks & Company Timeline',
+        ar: 'صفحة البرامج التدريبية مع خط زمني (Timeline) لقصة الشركة في About',
+      },
+    ],
+    flows: [
+      { en: 'B2B Enterprise & B2C Learner Discovery', ar: 'توجيه الشركات (B2B) والأفراد (B2C)' },
+      { en: 'IT & AI Solutions (5 Domains Showcase)', ar: 'عرض 5 مجالات لاستشارات الـ IT والذكاء الاصطناعي' },
+      { en: 'Accreditations & Partner Trust Section', ar: 'استعراض الشراكات والاعتمادات الرسمية' },
+      { en: 'Training Catalog & Company Timeline (About)', ar: 'البرامج التدريبية والخط الزمني في صفحة About' },
+    ],
+    editorial: [
+      {
+        id: 'sc-overview',
+        layout: 'statement-left',
+        heading: {
+          en: 'INSTITUTIONAL AUTHORITY MEETS MODERN STRUCTURE',
+          ar: 'طابع مؤسسي موثوق بهيكلة رقمية حديثة',
+        },
+        paragraphs: [
+          {
+            en: 'Designed for enterprises and learners across the UAE, KSA, and Egypt, Solutions Castle separates B2B consulting and B2C training right from the homepage so every visitor reaches the right track immediately.',
+            ar: 'صُمم الموقع ليخدم الشركات والمتعلمين في الإمارات والسعودية ومصر، مع فصل واضح بين مسار استشارات الشركات وبرامج الأفراد منذ الصفحة الرئيسية.',
+          },
+        ],
+        visualType: 'overview',
+      },
+      {
+        id: 'sc-flow',
+        layout: 'centered',
+        heading: {
+          en: 'FIVE AI DOMAINS & GLOBAL ACCREDITATIONS',
+          ar: 'خمسة مجالات تقنية واعتمادات دولية',
+        },
+        paragraphs: [
+          {
+            en: 'Specialized IT and AI consulting domains are presented with dedicated visual structure and custom iconography, reinforced by KHDA, CPD, ICV, and Certified Oracle Partner accreditations alongside the company growth timeline.',
+            ar: 'عرض منظم لـ 5 مجالات استشارية في تكنولوجيا المعلومات والذكاء الاصطناعي بأيقونات مخصصة، مدعوم باعتمادات KHDA وCPD وICV وCertified Oracle Partner مع خط زمني لتطور الشركة.',
+          },
+        ],
+        visualType: 'flow',
+      },
+    ],
+  },
 ];
 
 export function getProjectBySlug(slug: string): ProjectData | undefined {

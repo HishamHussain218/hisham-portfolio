@@ -63,6 +63,15 @@ const PROJECT_SPECS: Record<string, ProjectTextureSpec> = {
     bgTop: '#102a6b',
     bgBottom: '#0f172a',
   },
+  'solutions-castle': {
+    slug: 'solutions-castle',
+    kind: 'desktop',
+    fallbackScreens: ['/assets/projects/solutions-castle/1.png', '/assets/projects/solutions-castle/2.png', '/assets/projects/solutions-castle/3.png'],
+    glowPrimary: 'rgba(14, 165, 233, 0.48)',
+    glowSecondary: 'rgba(245, 158, 11, 0.34)',
+    bgTop: '#0d2240',
+    bgBottom: '#111827',
+  },
 };
 
 // World-space concave cylinder warp: every card bends continuously along one shared cylinder
@@ -460,7 +469,7 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, H * 0.76, W, H * 0.24);
 
-  if (spec.kind === 'mobile') {
+  if (spec.kind === 'mobile' && imgs.length >= 3) {
     // 3 sleek iPhones (center elevated & larger, left/right flanking)
     const sideW = 610;
     const sideH = 1330;
@@ -470,11 +479,25 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
     drawPhoneDevice(ctx, imgs[0], 460, 410, sideW, sideH);
     drawPhoneDevice(ctx, imgs[2], W - 460 - sideW, 410, sideW, sideH);
     drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 275, centerW, centerH);
-  } else {
+  } else if (imgs[0]) {
     // Single crisp large centered Desktop Display frame using high-res 1.png
     const mainW = 2280;
     const mainH = 1620;
     drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 230, mainW, mainH);
+  } else {
+    // Clean studio placeholder card when screenshot hasn't been added yet
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    roundRectPath(ctx, (W - 2280) / 2, 230, 2280, 1620, 40);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 96px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(slug.replace(/-/g, ' ').toUpperCase(), W / 2, H / 2);
+    ctx.restore();
   }
 
   return canvas;

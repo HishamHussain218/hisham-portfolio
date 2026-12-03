@@ -74,6 +74,18 @@ const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
     bgFrom: '#102a6b',
     bgTo: '#0f172a',
   },
+  'solutions-castle': {
+    screens: [
+      '/assets/projects/solutions-castle/1.png',
+      '/assets/projects/solutions-castle/1.png',
+      '/assets/projects/solutions-castle/1.png',
+    ],
+    kind: 'desktop',
+    accent: '#0ea5e9',
+    secondary: '#f59e0b',
+    bgFrom: '#0d2240',
+    bgTo: '#111827',
+  },
 };
 
 export function ProjectVisualShowcase({
