@@ -150,8 +150,8 @@ export function ProjectsCarousel3D({
         },
       });
 
-      // Load pre-rendered sharp 1920x1248 PNG directly into WebGL texture
-      loader.load(`/assets/cards/${proj.slug}.png`, (tex) => {
+      // Load pre-rendered sharp 1920x1248 JPG directly into WebGL texture
+      loader.load(`/assets/cards/${proj.slug}.jpg`, (tex) => {
         if (disposed) {
           tex.dispose();
           return;
