@@ -311,9 +311,8 @@ async function loadFirstAvailable(candidates: string[]): Promise<HTMLImageElemen
 
 async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
   const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
-  // Lightweight 2048x1332 canvas (60% less GPU memory than 3200x2080 while staying crisp on Retina)
-  const W = 2048;
-  const H = 1332;
+  const W = 3200;
+  const H = 2080;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -337,25 +336,25 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
   ctx.clearRect(0, 0, W, H);
 
   if (spec.kind === 'mobile' && imgs.length >= 3) {
-    const sideW = 474;
-    const sideH = 1030;
-    const centerW = 538;
-    const centerH = 1172;
+    const sideW = 740;
+    const sideH = 1610;
+    const centerW = 840;
+    const centerH = 1830;
 
-    drawPhoneDevice(ctx, imgs[0], 115, 185, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[2], W - 115 - sideW, 185, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 78, centerW, centerH);
+    drawPhoneDevice(ctx, imgs[0], 180, 290, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[2], W - 180 - sideW, 290, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 120, centerW, centerH);
   } else if (imgs[0]) {
-    const mainW = 1894;
-    const mainH = 1242;
-    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 45, mainW, mainH);
+    const mainW = 2960;
+    const mainH = 1940;
+    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 70, mainW, mainH);
   } else {
     ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    roundRectPath(ctx, (W - 1660) / 2, 100, 1660, 1130, 28);
+    roundRectPath(ctx, (W - 2600) / 2, 160, 2600, 1760, 40);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '600 64px sans-serif';
+    ctx.font = '600 96px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(slug.replace(/-/g, ' ').toUpperCase(), W / 2, H / 2);
     ctx.restore();
@@ -430,7 +429,7 @@ export function ProjectsCarousel3D({
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0, 6.2);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -449,7 +448,7 @@ export function ProjectsCarousel3D({
         if (disposed) return;
         const tex = new THREE.CanvasTexture(cardCanvas);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 4);
+        tex.anisotropy = Math.min(16, renderer?.capabilities.getMaxAnisotropy() || 8);
         tex.generateMipmaps = false;
         tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
