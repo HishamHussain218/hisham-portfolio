@@ -40,6 +40,30 @@ export const UI_COPY = {
       en: 'Senior UI/UX & Product Designer',
       ar: 'مصمم واجهات وتجربة مستخدم أول',
     },
+    heroBadge: {
+      en: 'Available for Select Projects & Product Roles',
+      ar: 'متاح لمشاريع مختارة وأدوار تصميم المنتجات',
+    },
+    heroTagline: {
+      en: 'Crafting end-to-end mobile & web products in Arabic (RTL) and English, validated with real users.',
+      ar: 'تصميم تطبيقات الموبايل ومنصات الويب من الفكرة للإطلاق باللغتين العربية (RTL) والإنجليزية باختبارات حقيقية.',
+    },
+    heroPrimaryCta: {
+      en: 'View Projects',
+      ar: 'استعراض المشاريع',
+    },
+    heroSecondaryCta: {
+      en: "Let's Talk",
+      ar: 'تواصل معي',
+    },
+    heroMetaLeft: {
+      en: 'CAIRO, EGYPT · REMOTE',
+      ar: 'القاهرة، مصر · عمل عن بُعد',
+    },
+    heroMetaRight: {
+      en: 'MOBILE · WEB · RTL / LTR',
+      ar: 'موبايل · ويب · عربي / إنجليزي',
+    },
     scrollDown: {
       en: 'SCROLL DOWN',
       ar: 'مرر للأسفل',

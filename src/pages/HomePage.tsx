@@ -24,6 +24,19 @@ export function HomePage() {
     if (!sectionsRef.current) return;
 
     const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.hero-stagger',
+        { opacity: 0, y: 22 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        }
+      );
+
       gsap.utils.toArray<HTMLElement>('.gsap-reveal').forEach((el) => {
         gsap.fromTo(
           el,
@@ -44,29 +57,86 @@ export function HomePage() {
 
   return (
     <div ref={sectionsRef} className="relative z-10">
-      {/* ═══ 1. HERO SECTION (100vh) — Name as largest text + Title right under ═══ */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-[6%] md:px-[10%] pt-24 pb-28 text-center">
-        <SplitHeading
-          as="h1"
-          immediate
-          text={t(UI_COPY.home.heroTitle)}
-          className="heading-a text-[3rem] sm:text-[5rem] md:text-[7rem] lg:text-[8.5rem] text-white max-w-5xl"
+      {/* ═══ 1. HERO SECTION (100svh) — Editorial hierarchy with soft radial scrim ═══ */}
+      <section className="relative min-h-[100svh] flex flex-col items-center justify-center px-[6%] md:px-[10%] pt-24 pb-28 text-center overflow-hidden">
+        {/* Soft radial scrim behind text so 3D geometry frames the name without cutting through letters */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(13,11,14,0.74) 0%, rgba(13,11,14,0.36) 58%, rgba(13,11,14,0) 100%)',
+          }}
         />
 
-        <h2 className="subtitle-tech text-sm sm:text-base md:text-lg mt-6 max-w-2xl leading-relaxed text-[#f2af71]">
-          {t(UI_COPY.home.heroSub)}
-        </h2>
+        <div className="relative z-10 flex flex-col items-center max-w-5xl mx-auto">
+          {/* Availability Pill */}
+          <div className="hero-stagger glass-pill inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full mb-7">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f69f33] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#f69f33]" />
+            </span>
+            <span className="font-tech text-[11px] sm:text-xs tracking-[0.16em] uppercase text-[#ddd3c8]">
+              {t(UI_COPY.home.heroBadge)}
+            </span>
+          </div>
 
-        <button
-          type="button"
-          onClick={scrollToReel}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 group"
-        >
-          <span className="hairline-v h-14 transition-all duration-500 group-hover:h-20" />
-          <span className="font-tech text-xs tracking-[0.2em] uppercase text-[#ddd3c8] group-hover:text-[#f69f33] transition-colors">
-            {t(UI_COPY.home.scrollDown)}
+          <SplitHeading
+            as="h1"
+            immediate
+            text={t(UI_COPY.home.heroTitle)}
+            className="heading-a text-[3rem] sm:text-[5rem] md:text-[6.8rem] lg:text-[8.2rem] text-white max-w-5xl drop-shadow-[0_12px_36px_rgba(0,0,0,0.6)]"
+          />
+
+          <h2 className="hero-stagger subtitle-tech text-sm sm:text-base md:text-lg mt-5 max-w-2xl leading-relaxed text-[#f2af71]">
+            {t(UI_COPY.home.heroSub)}
+          </h2>
+
+          <p className="hero-stagger text-sm sm:text-[15px] text-[#c5bdad]/90 mt-3.5 max-w-xl leading-relaxed font-light">
+            {t(UI_COPY.home.heroTagline)}
+          </p>
+
+          {/* Primary & Secondary CTAs */}
+          <div className="hero-stagger flex flex-wrap items-center justify-center gap-3.5 mt-8">
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-2.5 h-[44px] sm:h-[46px] px-7 rounded-full bg-gradient-to-r from-[#f69f33] to-[#dd5e20] text-[#0d0b0e] font-semibold text-xs sm:text-sm tracking-[0.04em] hover:brightness-110 transition-all shadow-[0_8px_28px_rgba(246,159,51,0.28)]"
+            >
+              <span>{t(UI_COPY.home.heroPrimaryCta)}</span>
+              {isRTL ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
+            </Link>
+
+            <Link
+              to="/contact"
+              className="glass-pill inline-flex items-center gap-2 h-[44px] sm:h-[46px] px-7 rounded-full text-xs sm:text-sm font-medium text-[#ddd3c8] hover:text-white"
+            >
+              <Mail size={15} className="text-[#f69f33]" />
+              <span>{t(UI_COPY.home.heroSecondaryCta)}</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Bottom Editorial Anchor Bar */}
+        <div className="absolute bottom-6 left-0 right-0 px-[6%] md:px-[10%] flex items-end justify-center md:justify-between pointer-events-none z-10">
+          <span className="hidden md:block font-tech text-[11px] tracking-[0.2em] uppercase text-[#8f8f8f]">
+            {t(UI_COPY.home.heroMetaLeft)}
           </span>
-        </button>
+
+          <button
+            type="button"
+            onClick={scrollToReel}
+            className="pointer-events-auto flex flex-col items-center gap-2.5 group"
+          >
+            <span className="hairline-v h-10 sm:h-12 transition-all duration-500 group-hover:h-16" />
+            <span className="font-tech text-[11px] tracking-[0.22em] uppercase text-[#ddd3c8] group-hover:text-[#f69f33] transition-colors">
+              {t(UI_COPY.home.scrollDown)}
+            </span>
+          </button>
+
+          <span className="hidden md:block font-tech text-[11px] tracking-[0.2em] uppercase text-[#8f8f8f]">
+            {t(UI_COPY.home.heroMetaRight)}
+          </span>
+        </div>
       </section>
 
       {/* ═══ 2. BIO STATEMENT (100vh) ═══ */}
