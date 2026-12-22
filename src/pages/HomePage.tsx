@@ -157,19 +157,13 @@ export function HomePage() {
 
           <div className="hairline-v h-14 mx-auto my-10" />
 
-          <div className="flex flex-wrap justify-center gap-5">
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#f69f33] to-[#dd5e20] text-[#0d0b0e] font-semibold text-sm hover:brightness-110 transition-all"
-            >
-              <span>{t(UI_COPY.home.exploreAll)}</span>
-              {isRTL ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
-            </Link>
+          <div className="flex justify-center">
             <Link
               to="/about"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-white/20 hover:border-[#f69f33]/70 text-[#ddd3c8] hover:text-white text-sm transition-colors"
+              className="glass-pill inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-[#ddd3c8] hover:text-white text-sm font-medium transition-colors"
             >
-              {t(UI_COPY.nav.about)}
+              <span>{t(UI_COPY.nav.about)}</span>
+              {isRTL ? <ArrowLeft size={15} className="text-[#f69f33]" /> : <ArrowRight size={15} className="text-[#f69f33]" />}
             </Link>
           </div>
         </div>
