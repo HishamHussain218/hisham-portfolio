@@ -311,9 +311,9 @@ async function loadFirstAvailable(candidates: string[]): Promise<HTMLImageElemen
 
 async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
   const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
-  // Native 16:10.4 ratio at 2x Retina resolution (3200x2080) with zero Y-axis stretch
-  const W = 3200;
-  const H = 2080;
+  // Lightweight 2048x1332 canvas (60% less GPU memory than 3200x2080 while staying crisp on Retina)
+  const W = 2048;
+  const H = 1332;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -321,13 +321,12 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // Load high-res screens first so we can derive a lush blurred ambient backdrop from the project's own UI
   const imgs = (
     await Promise.all(
       [1, 2, 3].map((n, idx) =>
         loadFirstAvailable([
-          `/assets/projects/${slug}/${n}.png`,
           `/assets/projects/${slug}/${n}.jpg`,
+          `/assets/projects/${slug}/${n}.png`,
           `/assets/projects/${slug}/${n}.webp`,
           spec.fallbackScreens[idx],
         ])
@@ -335,31 +334,28 @@ async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> 
     )
   ).filter((im): im is HTMLImageElement => im !== null);
 
-  // Transparent canvas background — zero black box behind the screens
   ctx.clearRect(0, 0, W, H);
 
   if (spec.kind === 'mobile' && imgs.length >= 3) {
-    // 3 large floating iPhones directly in 3D space (center elevated & larger)
-    const sideW = 740;
-    const sideH = 1610;
-    const centerW = 840;
-    const centerH = 1830;
+    const sideW = 474;
+    const sideH = 1030;
+    const centerW = 538;
+    const centerH = 1172;
 
-    drawPhoneDevice(ctx, imgs[0], 180, 290, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[2], W - 180 - sideW, 290, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 120, centerW, centerH);
+    drawPhoneDevice(ctx, imgs[0], 115, 185, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[2], W - 115 - sideW, 185, sideW, sideH);
+    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 78, centerW, centerH);
   } else if (imgs[0]) {
-    // Crisp full-bleed Desktop Display frame with zero black outer box
-    const mainW = 2960;
-    const mainH = 1940;
-    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 70, mainW, mainH);
+    const mainW = 1894;
+    const mainH = 1242;
+    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 45, mainW, mainH);
   } else {
     ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    roundRectPath(ctx, (W - 2600) / 2, 160, 2600, 1760, 40);
+    roundRectPath(ctx, (W - 1660) / 2, 100, 1660, 1130, 28);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '600 96px sans-serif';
+    ctx.font = '600 64px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(slug.replace(/-/g, ' ').toUpperCase(), W / 2, H / 2);
     ctx.restore();
@@ -434,7 +430,7 @@ export function ProjectsCarousel3D({
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0, 6.2);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -442,10 +438,25 @@ export function ProjectsCarousel3D({
     const planeAspect = 1600 / 1040;
     const planeW = 3.65;
     const planeH = planeW / planeAspect;
-    const geo = new THREE.PlaneGeometry(planeW, planeH, 40, 16);
+    const geo = new THREE.PlaneGeometry(planeW, planeH, 32, 12);
 
     const meshes: THREE.Mesh[] = [];
     const materials: THREE.ShaderMaterial[] = [];
+    let disposed = false;
+
+    const loadTextureForSlide = (slug: string, mat: THREE.ShaderMaterial) => {
+      buildProjectCardCanvas(slug).then((cardCanvas) => {
+        if (disposed) return;
+        const tex = new THREE.CanvasTexture(cardCanvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 4);
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+        mat.uniforms.uTexture.value = tex;
+      });
+    };
 
     PROJECTS.forEach((proj, idx) => {
       const mat = new THREE.ShaderMaterial({
@@ -463,16 +474,14 @@ export function ProjectsCarousel3D({
         },
       });
 
-      buildProjectCardCanvas(proj.slug).then((cardCanvas) => {
-        const tex = new THREE.CanvasTexture(cardCanvas);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(16, renderer?.capabilities.getMaxAnisotropy() || 8);
-        tex.generateMipmaps = false;
-        tex.minFilter = THREE.LinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.needsUpdate = true;
-        mat.uniforms.uTexture.value = tex;
-      });
+      // Load active + immediate neighbors immediately; stagger the rest for fast initial render
+      if (idx <= 1 || idx === total - 1) {
+        loadTextureForSlide(proj.slug, mat);
+      } else {
+        window.setTimeout(() => {
+          if (!disposed) loadTextureForSlide(proj.slug, mat);
+        }, 250 + idx * 80);
+      }
 
       const mesh = new THREE.Mesh(geo, mat);
       mesh.userData = { index: idx };
@@ -532,43 +541,56 @@ export function ProjectsCarousel3D({
     onResize();
     window.addEventListener('resize', onResize);
 
+    let isInView = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
     let rafId = 0;
     const animate = () => {
-      activeIdxRef.current = ((Math.round(targetIdxRef.current) % total) + total) % total;
-      currentIdxRef.current += (targetIdxRef.current - currentIdxRef.current) * 0.08;
+      if (isInView && !document.hidden) {
+        activeIdxRef.current = ((Math.round(targetIdxRef.current) % total) + total) % total;
+        currentIdxRef.current += (targetIdxRef.current - currentIdxRef.current) * 0.08;
 
-      const isMobile = (container.clientWidth || window.innerWidth) < 640;
-      const spacingX = isMobile ? 3.8 : 4.25;
+        const isMobile = (container.clientWidth || window.innerWidth) < 640;
+        const spacingX = isMobile ? 3.8 : 4.25;
 
-      meshes.forEach((mesh, i) => {
-        let diff = i - currentIdxRef.current;
-        while (diff > total / 2) diff -= total;
-        while (diff < -total / 2) diff += total;
+        meshes.forEach((mesh, i) => {
+          let diff = i - currentIdxRef.current;
+          while (diff > total / 2) diff -= total;
+          while (diff < -total / 2) diff += total;
 
-        const dir = isRTLRef.current ? -diff : diff;
-        const absDiff = Math.abs(diff);
+          const dir = isRTLRef.current ? -diff : diff;
+          const absDiff = Math.abs(diff);
 
-        mesh.position.x = dir * spacingX;
-        mesh.position.z = 0;
-        mesh.position.y = 0;
+          mesh.position.x = dir * spacingX;
+          mesh.position.z = 0;
+          mesh.position.y = 0;
 
-        const mat = materials[i];
-        mat.uniforms.uOpacity.value = isMobile
-          ? Math.max(0, 1 - absDiff * 1.15)
-          : absDiff > 1.75
-          ? 0
-          : Math.max(0, 1 - absDiff * 0.35);
+          const mat = materials[i];
+          mat.uniforms.uOpacity.value = isMobile
+            ? Math.max(0, 1 - absDiff * 1.15)
+            : absDiff > 1.75
+            ? 0
+            : Math.max(0, 1 - absDiff * 0.35);
 
-        mat.uniforms.uBrightness.value = Math.max(0.45, 1 - absDiff * 0.48);
-        mat.uniforms.uChromatic.value = Math.min(0.022, absDiff * 0.017);
-      });
+          mat.uniforms.uBrightness.value = Math.max(0.45, 1 - absDiff * 0.48);
+          mat.uniforms.uChromatic.value = Math.min(0.022, absDiff * 0.017);
+        });
 
-      renderer?.render(scene, camera);
+        renderer?.render(scene, camera);
+      }
       rafId = requestAnimationFrame(animate);
     };
     rafId = requestAnimationFrame(animate);
 
     return () => {
+      disposed = true;
+      observer.disconnect();
       cancelAnimationFrame(rafId);
       domEl.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);

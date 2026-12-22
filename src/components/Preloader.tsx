@@ -5,8 +5,8 @@ export function Preloader() {
   const [phase, setPhase] = useState<'visible' | 'fading' | 'done'>('visible');
 
   useEffect(() => {
-    const fadeTimer = window.setTimeout(() => setPhase('fading'), 850);
-    const doneTimer = window.setTimeout(() => setPhase('done'), 1350);
+    const fadeTimer = window.setTimeout(() => setPhase('fading'), 280);
+    const doneTimer = window.setTimeout(() => setPhase('done'), 600);
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(doneTimer);
@@ -17,17 +17,17 @@ export function Preloader() {
 
   return (
     <div
-      className={`fixed inset-0 z-[200000] bg-black flex flex-col items-center justify-center transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[200000] bg-black flex flex-col items-center justify-center transition-opacity duration-300 ${
         phase === 'fading' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       aria-hidden="true"
     >
-      <div className="relative flex flex-col items-center gap-5">
-        <div className="scale-125 animate-pulse">
+      <div className="relative flex flex-col items-center gap-4">
+        <div className="scale-110">
           <BrandLogo size="lg" />
         </div>
-        <div className="w-32 h-[1px] bg-white/10 overflow-hidden relative">
-          <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#f69f33] to-transparent animate-[pulse_1s_ease-in-out_infinite]" />
+        <div className="w-28 h-[1px] bg-white/10 overflow-hidden relative">
+          <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#f69f33] to-transparent animate-[pulse_0.6s_ease-in-out_infinite]" />
         </div>
       </div>
     </div>

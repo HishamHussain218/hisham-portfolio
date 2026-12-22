@@ -23,7 +23,7 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.z = 7.2;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -79,7 +79,7 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     group.add(ring2);
 
     // Light streaks / floating particles
-    const particleCount = 260;
+    const particleCount = 130;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
     const amber = new THREE.Color(0xf69f33);
@@ -139,27 +139,29 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     const clock = new THREE.Clock();
 
     const animate = () => {
-      const elapsed = clock.getElapsedTime();
-      const scrollFactor = Math.min(window.scrollY / (window.innerHeight * 2), 1);
+      if (!document.hidden) {
+        const elapsed = clock.getElapsedTime();
+        const scrollFactor = Math.min(window.scrollY / (window.innerHeight * 2), 1);
 
-      currentX += (targetMouseX - currentX) * 0.04;
-      currentY += (targetMouseY - currentY) * 0.04;
+        currentX += (targetMouseX - currentX) * 0.04;
+        currentY += (targetMouseY - currentY) * 0.04;
 
-      coreMesh.rotation.y = elapsed * 0.32 + scrollFactor * 1.4;
-      coreMesh.rotation.z = Math.sin(elapsed * 0.4) * 0.14;
+        coreMesh.rotation.y = elapsed * 0.32 + scrollFactor * 1.4;
+        coreMesh.rotation.z = Math.sin(elapsed * 0.4) * 0.14;
 
-      innerMesh.rotation.y = -elapsed * 0.48;
-      innerMesh.rotation.x = elapsed * 0.22;
+        innerMesh.rotation.y = -elapsed * 0.48;
+        innerMesh.rotation.x = elapsed * 0.22;
 
-      ring1.rotation.z = elapsed * 0.18;
-      ring2.rotation.z = -elapsed * 0.14;
-      particles.rotation.y = elapsed * 0.07;
+        ring1.rotation.z = elapsed * 0.18;
+        ring2.rotation.z = -elapsed * 0.14;
+        particles.rotation.y = elapsed * 0.07;
 
-      group.rotation.y = currentX * 0.5;
-      group.rotation.x = currentY * 0.4;
-      group.position.y = -scrollFactor * 0.9;
+        group.rotation.y = currentX * 0.5;
+        group.rotation.x = currentY * 0.4;
+        group.position.y = -scrollFactor * 0.9;
 
-      renderer?.render(scene, camera);
+        renderer?.render(scene, camera);
+      }
       rafId = window.requestAnimationFrame(animate);
     };
 

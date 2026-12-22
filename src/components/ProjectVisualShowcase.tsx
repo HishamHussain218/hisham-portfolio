@@ -7,84 +7,56 @@ interface ProjectVisualShowcaseProps {
 interface ProjectBoardConfig {
   screens: [string, string, string];
   kind: 'mobile' | 'desktop';
-  accent: string;
-  secondary: string;
-  bgFrom: string;
-  bgTo: string;
 }
 
 const PROJECT_BOARDS: Record<string, ProjectBoardConfig> = {
   'fi-el-sekka': {
     screens: [
-      '/assets/projects/fi-el-sekka/1.png',
-      '/assets/projects/fi-el-sekka/2.png',
-      '/assets/projects/fi-el-sekka/3.png',
+      '/assets/projects/fi-el-sekka/1.jpg',
+      '/assets/projects/fi-el-sekka/2.jpg',
+      '/assets/projects/fi-el-sekka/3.jpg',
     ],
     kind: 'mobile',
-    accent: '#d9f92b',
-    secondary: '#38bdf8',
-    bgFrom: '#243010',
-    bgTo: '#101812',
   },
   foubee: {
     screens: [
-      '/assets/projects/foubee/1.png',
-      '/assets/projects/foubee/2.png',
-      '/assets/projects/foubee/3.png',
+      '/assets/projects/foubee/1.jpg',
+      '/assets/projects/foubee/2.jpg',
+      '/assets/projects/foubee/3.jpg',
     ],
     kind: 'mobile',
-    accent: '#3b82f6',
-    secondary: '#f97316',
-    bgFrom: '#162d66',
-    bgTo: '#1e1b4b',
   },
   foxus: {
     screens: [
-      '/assets/projects/foxus/1.png',
-      '/assets/projects/foxus/2.png',
-      '/assets/projects/foxus/3.png',
+      '/assets/projects/foxus/1.jpg',
+      '/assets/projects/foxus/2.jpg',
+      '/assets/projects/foxus/3.jpg',
     ],
     kind: 'mobile',
-    accent: '#f97316',
-    secondary: '#3b82f6',
-    bgFrom: '#4a1d0b',
-    bgTo: '#1c1229',
   },
   tamayyoz: {
     screens: [
-      '/assets/projects/tamayyoz/1.png',
+      '/assets/projects/tamayyoz/1.jpg',
       '/projects/tamayyoz/2.jpg',
       '/projects/tamayyoz/3.jpg',
     ],
     kind: 'desktop',
-    accent: '#facc15',
-    secondary: '#8b5cf6',
-    bgFrom: '#3a2e0b',
-    bgTo: '#18142b',
   },
   'b2-souq': {
     screens: [
-      '/assets/projects/b2-souq/1.png',
+      '/assets/projects/b2-souq/1.jpg',
       '/projects/b2-souq/2.png',
       '/projects/b2-souq/3.png',
     ],
     kind: 'desktop',
-    accent: '#2563eb',
-    secondary: '#facc15',
-    bgFrom: '#102a6b',
-    bgTo: '#0f172a',
   },
   'solutions-castle': {
     screens: [
-      '/assets/projects/solutions-castle/1.png',
-      '/assets/projects/solutions-castle/2.png',
-      '/assets/projects/solutions-castle/1.png',
+      '/assets/projects/solutions-castle/1.jpg',
+      '/assets/projects/solutions-castle/2.jpg',
+      '/assets/projects/solutions-castle/1.jpg',
     ],
     kind: 'desktop',
-    accent: '#0ea5e9',
-    secondary: '#f59e0b',
-    bgFrom: '#0d2240',
-    bgTo: '#111827',
   },
 };
 
