@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Lock, Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
@@ -9,29 +9,15 @@ import { ProjectVisualShowcase } from '../components/ProjectVisualShowcase';
 import { RequestToViewModal } from '../components/RequestToViewModal';
 import { SplitHeading } from '../components/SplitHeading';
 
-const InteractivePrototype = lazy(() =>
-  import('../components/InteractivePrototype').then((m) => ({ default: m.InteractivePrototype }))
-);
-
 gsap.registerPlugin(ScrollTrigger);
 
 export function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { hash } = useLocation();
   const { t, isRTL } = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
   const project = slug ? getProjectBySlug(slug) : undefined;
-
-  useEffect(() => {
-    if (hash === '#prototype') {
-      const timer = window.setTimeout(() => {
-        document.getElementById('prototype')?.scrollIntoView({ behavior: 'smooth' });
-      }, 180);
-      return () => window.clearTimeout(timer);
-    }
-  }, [hash, slug]);
 
   // Parallax and fade-in animations on editorial sections
   useEffect(() => {
@@ -146,31 +132,6 @@ export function ProjectDetailPage() {
             variant="hero"
             className="min-h-[400px] md:min-h-[520px] lg:min-h-[560px]"
           />
-        </div>
-      </section>
-
-      {/* ═══ INTERACTIVE PROTOTYPE PLAYER (Auto-Play + Real Scroll + Hotspots) ═══ */}
-      <section id="prototype" className="py-16 md:py-24 px-[6%] md:px-[10%]">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <span className="inline-flex items-center gap-2 font-tech text-xs tracking-[0.22em] uppercase text-[#f69f33] mb-3">
-              <Play size={12} />
-              <span>{t({ en: 'INTERACTIVE PROTOTYPE', ar: 'تجربة تفاعلية مباشرة' })}</span>
-            </span>
-            <h2 className="heading-a text-4xl sm:text-5xl text-white">
-              {t({ en: 'EXPLORE THE SCREENS LIVE', ar: 'جرّب شاشات المشروع بنفسك' })}
-            </h2>
-          </div>
-
-          <Suspense
-            fallback={
-              <div className="h-[420px] flex items-center justify-center text-sm text-[#c5bdad]">
-                {t({ en: 'Loading interactive prototype...', ar: 'جاري تحميل البروتوتايب التفاعلي...' })}
-              </div>
-            }
-          >
-            <InteractivePrototype slug={project.slug} />
-          </Suspense>
         </div>
       </section>
 

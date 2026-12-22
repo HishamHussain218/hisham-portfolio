@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Lock, Monitor, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Lock, Monitor } from 'lucide-react';
 import * as THREE from 'three';
 import { useLanguage } from '../context/LanguageContext';
 import { PROJECTS, UI_COPY } from '../data/portfolioData';
@@ -644,14 +644,6 @@ export function ProjectsCarousel3D({
             <Monitor size={15} className="text-[#f69f33]" />
             <span>{t(UI_COPY.actions.viewCaseStudy)}</span>
             {isRTL ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
-          </Link>
-
-          <Link
-            to={`/projects/${active.slug}#prototype`}
-            className="glass-pill inline-flex items-center gap-2 h-[40px] sm:h-[44px] px-5 rounded-full text-[13px] sm:text-sm font-medium text-[#ddd3c8] hover:text-white"
-          >
-            <Play size={14} className="text-[#f69f33]" />
-            <span>{t({ en: 'Prototype', ar: 'بروتوتايب' })}</span>
           </Link>
 
           <button
