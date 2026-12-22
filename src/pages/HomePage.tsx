@@ -12,12 +12,47 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SERVICE_ICONS = [Smartphone, Layers, Users];
 
+const BUILD_STAGES = [
+  {
+    num: '01',
+    title: { en: 'Idea & UX Flows', ar: 'الفكرة وتدفق المستخدم' },
+    desc: {
+      en: 'Structuring user journeys, information architecture, and edge cases from the first brief.',
+      ar: 'تنظيم رحلة المستخدم وهيكلة المعلومات من البداية.',
+    },
+  },
+  {
+    num: '02',
+    title: { en: 'Bilingual UI (RTL / LTR)', ar: 'واجهات عربية وإنجليزية' },
+    desc: {
+      en: 'Designing cohesive mobile and web interfaces natively tailored for Arabic RTL and English.',
+      ar: 'تصميم واجهات موبايل وويب متكاملة بالعربية (RTL) والإنجليزية.',
+    },
+  },
+  {
+    num: '03',
+    title: { en: 'Interactive Prototypes', ar: 'نماذج تفاعلية واقعية' },
+    desc: {
+      en: 'High-fidelity clickable flows that feel like the real shipped product before development.',
+      ar: 'بروتوتايب تفاعلي يحاكي التطبيق الحقيقي قبل البرمجة.',
+    },
+  },
+  {
+    num: '04',
+    title: { en: 'User Testing & Polish', ar: 'اختبار المستخدمين والتحسين' },
+    desc: {
+      en: 'Validating flows with real users and refining every screen based on actual feedback.',
+      ar: 'اختبار التصميم مع مستخدمين حقيقيين وتحسين كل تفصيلة.',
+    },
+  },
+];
+
 export function HomePage() {
   const { t, isRTL } = useLanguage();
   const sectionsRef = useRef<HTMLDivElement>(null);
 
-  const scrollToReel = () => {
-    document.getElementById('reel-section')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToWorks = () => {
+    document.getElementById('works-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -26,7 +61,7 @@ export function HomePage() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.hero-stagger',
-        { opacity: 0, y: 22 },
+        { opacity: 0, y: 20 },
         {
           opacity: 1,
           y: 0,
@@ -40,13 +75,13 @@ export function HomePage() {
       gsap.utils.toArray<HTMLElement>('.gsap-reveal').forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 45 },
+          { opacity: 0, y: 40 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
+            duration: 0.85,
             ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+            scrollTrigger: { trigger: el, start: 'top 86%', once: true },
           }
         );
       });
@@ -57,138 +92,139 @@ export function HomePage() {
 
   return (
     <div ref={sectionsRef} className="relative z-10">
-      {/* ═══ 1. HERO SECTION (100svh) — Editorial hierarchy with soft radial scrim ═══ */}
-      <section className="relative min-h-[100svh] flex flex-col items-center justify-center px-[6%] md:px-[10%] pt-24 pb-28 text-center overflow-hidden">
-        {/* Soft radial scrim behind text so 3D geometry frames the name without cutting through letters */}
+      {/* ═══ 1. PELLUCID-STYLE HERO (100svh, instant entry, top-aligned editorial + bottom dual wide pills) ═══ */}
+      <section className="relative min-h-[100svh] flex flex-col justify-between px-[5%] md:px-[6%] pt-24 sm:pt-28 pb-7 sm:pb-9 overflow-hidden">
+        {/* Subtle scrim behind text area */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(13,11,14,0.74) 0%, rgba(13,11,14,0.36) 58%, rgba(13,11,14,0) 100%)',
+              'radial-gradient(ellipse 52% 48% at 24% 28%, rgba(2,3,10,0.72) 0%, rgba(2,3,10,0.28) 60%, rgba(2,3,10,0) 100%)',
           }}
         />
 
-        <div className="relative z-10 flex flex-col items-center max-w-5xl mx-auto">
-          {/* Availability Pill */}
-          <div className="hero-stagger glass-pill inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full mb-7">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f69f33] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#f69f33]" />
-            </span>
-            <span className="font-tech text-[11px] sm:text-xs tracking-[0.16em] uppercase text-[#ddd3c8]">
-              {t(UI_COPY.home.heroBadge)}
-            </span>
+        {/* Top Editorial Copy Block */}
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto">
+          <div className="max-w-2xl text-start">
+            <h1 className="hero-stagger text-[2.4rem] sm:text-[3.75rem] md:text-[4.6rem] font-light tracking-[-0.025em] leading-[1.04] text-[#f4efe4]">
+              {t(UI_COPY.home.heroTitle)}
+            </h1>
+
+            <h2 className="hero-stagger font-tech text-xs sm:text-sm tracking-[0.22em] uppercase text-[#d2e9ff]/90 mt-4">
+              {t(UI_COPY.home.heroSub)}
+            </h2>
+
+            <p className="hero-stagger text-sm sm:text-[15px] text-[#f4efe4]/72 mt-3.5 max-w-md leading-relaxed font-light">
+              {t(UI_COPY.home.reelStatement)}
+            </p>
           </div>
+        </div>
 
-          <SplitHeading
-            as="h1"
-            immediate
-            text={t(UI_COPY.home.heroTitle)}
-            className="heading-a text-[3rem] sm:text-[5rem] md:text-[6.8rem] lg:text-[8.2rem] text-white max-w-5xl drop-shadow-[0_12px_36px_rgba(0,0,0,0.6)]"
-          />
-
-          <h2 className="hero-stagger subtitle-tech text-sm sm:text-base md:text-lg mt-5 max-w-2xl leading-relaxed text-[#f2af71]">
-            {t(UI_COPY.home.heroSub)}
-          </h2>
-
-          <p className="hero-stagger text-sm sm:text-[15px] text-[#c5bdad]/90 mt-3.5 max-w-xl leading-relaxed font-light">
-            {t(UI_COPY.home.heroTagline)}
-          </p>
-
-          {/* Primary & Secondary CTAs */}
-          <div className="hero-stagger flex flex-wrap items-center justify-center gap-3.5 mt-8">
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-2.5 h-[44px] sm:h-[46px] px-7 rounded-full bg-gradient-to-r from-[#f69f33] to-[#dd5e20] text-[#0d0b0e] font-semibold text-xs sm:text-sm tracking-[0.04em] hover:brightness-110 transition-all shadow-[0_8px_28px_rgba(246,159,51,0.28)]"
+        {/* Bottom-Pinned Dual Wide Pellucid Pills */}
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto pt-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button
+              type="button"
+              onClick={scrollToWorks}
+              className="hero-stagger pellucid-pill-solid h-[48px] sm:h-[52px] rounded-full px-7 flex items-center justify-center gap-2.5 font-tech text-xs sm:text-[13px] tracking-[0.22em] uppercase font-semibold"
             >
-              <span>{t(UI_COPY.home.heroPrimaryCta)}</span>
-              {isRTL ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
-            </Link>
+              <span>{t({ en: 'VIEW WORK', ar: 'استعراض الأعمال' })}</span>
+              {isRTL ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}
+            </button>
 
             <Link
               to="/contact"
-              className="glass-pill inline-flex items-center gap-2 h-[44px] sm:h-[46px] px-7 rounded-full text-xs sm:text-sm font-medium text-[#ddd3c8] hover:text-white"
+              className="hero-stagger pellucid-pill-outline h-[48px] sm:h-[52px] rounded-full px-7 flex items-center justify-center gap-2.5 font-tech text-xs sm:text-[13px] tracking-[0.22em] uppercase font-medium"
             >
-              <Mail size={15} className="text-[#f69f33]" />
-              <span>{t(UI_COPY.home.heroSecondaryCta)}</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Bottom Editorial Anchor Bar */}
-        <div className="absolute bottom-6 left-0 right-0 px-[6%] md:px-[10%] flex items-end justify-center md:justify-between pointer-events-none z-10">
-          <span className="hidden md:block font-tech text-[11px] tracking-[0.2em] uppercase text-[#8f8f8f]">
-            {t(UI_COPY.home.heroMetaLeft)}
-          </span>
-
-          <button
-            type="button"
-            onClick={scrollToReel}
-            className="pointer-events-auto flex flex-col items-center gap-2.5 group"
-          >
-            <span className="hairline-v h-10 sm:h-12 transition-all duration-500 group-hover:h-16" />
-            <span className="font-tech text-[11px] tracking-[0.22em] uppercase text-[#ddd3c8] group-hover:text-[#f69f33] transition-colors">
-              {t(UI_COPY.home.scrollDown)}
-            </span>
-          </button>
-
-          <span className="hidden md:block font-tech text-[11px] tracking-[0.2em] uppercase text-[#8f8f8f]">
-            {t(UI_COPY.home.heroMetaRight)}
-          </span>
-        </div>
-      </section>
-
-      {/* ═══ 2. BIO STATEMENT (100vh) ═══ */}
-      <section
-        id="reel-section"
-        className="relative min-h-[85vh] flex items-center justify-center px-[6%] md:px-[10%] py-20 overflow-hidden"
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0d0b0e]/85 to-transparent pointer-events-none" />
-
-        <div className="relative z-10 w-full max-w-[1100px] mx-auto text-center gsap-reveal">
-          <span className="font-tech text-xs tracking-[0.24em] uppercase text-[#f69f33] mb-5 block">
-            {t(UI_COPY.home.reelEyebrow)}
-          </span>
-
-          <p className="text-2xl sm:text-3xl md:text-4xl text-white leading-[1.55] max-w-3xl mx-auto font-light">
-            {t(UI_COPY.home.reelStatement)}
-          </p>
-
-          <div className="hairline-v h-14 mx-auto my-10" />
-
-          <div className="flex justify-center">
-            <Link
-              to="/about"
-              className="glass-pill inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-[#ddd3c8] hover:text-white text-sm font-medium transition-colors"
-            >
-              <span>{t(UI_COPY.nav.about)}</span>
-              {isRTL ? <ArrowLeft size={15} className="text-[#f69f33]" /> : <ArrowRight size={15} className="text-[#f69f33]" />}
+              <span>{t({ en: 'DISCUSS A PROJECT', ar: 'ناقش مشروعك' })}</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ═══ 3. PROJECTS 3D CURVED WEBGL CAROUSEL ═══ */}
-      <section className="relative py-20 overflow-hidden">
-        <div className="text-center mb-4 px-[6%] gsap-reveal">
+      {/* ═══ 2. SELECTED WORKS — GOLD TIMELINE STEPPER + 3D CURVED CAROUSEL ═══ */}
+      <section id="works-section" className="relative py-20 sm:py-24 overflow-hidden">
+        <div className="text-center mb-6 px-[6%] gsap-reveal">
+          <span className="font-tech text-[11px] tracking-[0.26em] uppercase text-[#d2e9ff]/75 block mb-2">
+            {t(UI_COPY.home.featuredHeading)}
+          </span>
           <SplitHeading
             as="h2"
             text={t(UI_COPY.nav.projects)}
-            className="heading-a text-5xl sm:text-6xl md:text-7xl text-white"
+            className="heading-a text-5xl sm:text-6xl md:text-7xl text-[#f4efe4]"
           />
         </div>
         <ProjectsCarousel3D headingAs="h2" />
       </section>
 
-      {/* ═══ 4. SERVICES / CAPABILITIES (Simple line icon + title + 1-2 lines description) ═══ */}
-      <section className="relative py-24 px-[6%] md:px-[10%]">
-        <div className="max-w-[1200px] mx-auto">
+      {/* ═══ 3. HOW I BUILD — 4 ARCHITECTURAL WIREFRAME STAGES ═══ */}
+      <section className="relative py-24 px-[5%] md:px-[6%] overflow-hidden">
+        <div className="max-w-[1320px] mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 gsap-reveal">
+            <div>
+              <span className="font-tech text-[11px] tracking-[0.26em] uppercase text-[#f69f33] block mb-2">
+                {t({ en: 'PROCESS', ar: 'منهجية العمل' })}
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-light tracking-[-0.02em] text-[#f4efe4]">
+                {t({ en: 'How I build products', ar: 'كيف أصمم المنتجات الرقمية' })}
+              </h2>
+            </div>
+            <p className="text-sm sm:text-base text-[#c5bdad] max-w-md font-light">
+              {t({
+                en: 'Four structured stages from the initial brief to user-tested final interfaces.',
+                ar: 'أربع مراحل واضحة من الفكرة الأولية حتى التصميم النهائي المختبر.',
+              })}
+            </p>
+          </div>
+
+          {/* 4 Holographic / Architectural Pillars on Gold Ledge */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pb-8 border-b border-[#f69f33]/35">
+            {BUILD_STAGES.map((stage) => (
+              <div
+                key={stage.num}
+                className="group relative rounded-2xl border border-[#d2e9ff]/15 bg-gradient-to-b from-[#0c1330]/45 to-[#02030a]/85 p-7 min-h-[230px] flex flex-col justify-between hover:border-[#f69f33]/55 transition-colors duration-300 gsap-reveal"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-tech text-xs tracking-[0.22em] text-[#d2e9ff]/80">
+                    {stage.num}
+                  </span>
+                  <span className="w-2 h-2 rounded-full bg-[#f69f33]/70 group-hover:bg-[#ffc369] group-hover:shadow-[0_0_10px_#f69f33] transition-all" />
+                </div>
+
+                <div className="mt-8">
+                  <h3 className="text-lg sm:text-xl font-medium text-[#f4efe4] group-hover:text-[#ffc369] transition-colors">
+                    {t(stage.title)}
+                  </h3>
+                  <p className="text-sm text-[#c5bdad]/90 mt-2.5 leading-relaxed font-light">
+                    {t(stage.desc)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Dashed-border Pellucid Pill CTA with glowing orb */}
+          <div className="mt-8 flex justify-end gsap-reveal">
+            <Link
+              to="/about"
+              className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-dashed border-[#f4efe4]/30 hover:border-[#f69f33] text-[#f4efe4] font-tech text-xs tracking-[0.2em] uppercase transition-colors"
+            >
+              <span>{t({ en: 'SEE HOW I BUILD', ar: 'تعرف على مسيرتي وأسلوبي' })}</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ffc369] shadow-[0_0_10px_#f69f33]" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 4. SERVICES / CAPABILITIES ═══ */}
+      <section className="relative py-24 px-[5%] md:px-[6%]">
+        <div className="max-w-[1320px] mx-auto">
           <div className="text-center mb-14 gsap-reveal">
             <SplitHeading
               as="h2"
               text={t(UI_COPY.home.servicesHeading)}
-              className="heading-a text-5xl sm:text-6xl md:text-7xl text-white"
+              className="heading-a text-5xl sm:text-6xl md:text-7xl text-[#f4efe4]"
             />
           </div>
 
@@ -199,22 +235,22 @@ export function HomePage() {
                 <Link
                   key={service.id}
                   to="/services"
-                  className="group relative rounded-2xl border border-white/15 bg-[#121016]/90 backdrop-blur-sm p-8 flex flex-col justify-between min-h-[280px] hover:border-[#f69f33]/60 transition-all duration-500 gsap-reveal"
+                  className="group relative rounded-2xl border border-[#f4efe4]/12 bg-[#060918]/80 p-8 flex flex-col justify-between min-h-[260px] hover:border-[#f69f33]/60 transition-all duration-400 gsap-reveal"
                 >
                   <div className="flex items-center justify-between mb-8">
-                    <div className="w-12 h-12 rounded-xl border border-[#f69f33]/40 bg-[#f69f33]/10 flex items-center justify-center text-[#f69f33] group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-xl border border-[#d2e9ff]/25 bg-[#0c1330]/60 flex items-center justify-center text-[#d2e9ff] group-hover:text-[#ffc369] group-hover:border-[#f69f33]/50 transition-colors">
                       <IconComponent size={22} strokeWidth={1.5} />
                     </div>
-                    <span className="font-tech text-sm tracking-[0.2em] text-[#c5bdad]">
+                    <span className="font-tech text-sm tracking-[0.2em] text-[#8f8f8f]">
                       {service.number}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="heading-b text-2xl sm:text-3xl text-white group-hover:text-[#ffc369] transition-colors">
+                    <h3 className="heading-b text-2xl sm:text-3xl text-[#f4efe4] group-hover:text-[#ffc369] transition-colors">
                       {t(service.title)}
                     </h3>
-                    <p className="text-sm sm:text-base text-[#ddd3c8] leading-relaxed mt-3">
+                    <p className="text-sm sm:text-base text-[#c5bdad] leading-relaxed mt-3 font-light">
                       {t(service.description)}
                     </p>
                   </div>
@@ -225,15 +261,15 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ═══ 5. CONTACT FORM CTA (Clear bordered inputs + isolated from 3D lines) ═══ */}
-      <section className="relative py-28 px-[6%] md:px-[10%]">
-        <div className="relative z-20 max-w-[700px] mx-auto rounded-3xl bg-[#0d0b0e]/92 backdrop-blur-md border border-white/15 p-7 sm:p-12 text-center shadow-[0_30px_90px_rgba(0,0,0,0.85)] gsap-reveal">
+      {/* ═══ 5. CONTACT FORM CTA ═══ */}
+      <section className="relative py-28 px-[5%] md:px-[6%]">
+        <div className="relative z-20 max-w-[700px] mx-auto rounded-3xl bg-[#050712]/95 border border-[#f4efe4]/15 p-7 sm:p-12 text-center shadow-[0_30px_90px_rgba(0,0,0,0.85)] gsap-reveal">
           <SplitHeading
             as="h2"
             text={t(UI_COPY.home.contactHeading)}
-            className="heading-a text-4xl sm:text-5xl md:text-6xl text-white"
+            className="heading-a text-4xl sm:text-5xl md:text-6xl text-[#f4efe4]"
           />
-          <p className="text-sm sm:text-base text-[#ddd3c8] mt-4">{t(UI_COPY.home.contactSub)}</p>
+          <p className="text-sm sm:text-base text-[#c5bdad] mt-4 font-light">{t(UI_COPY.home.contactSub)}</p>
 
           <ContactFormInline />
         </div>
@@ -268,7 +304,7 @@ function ContactFormInline() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t(UI_COPY.form.namePlaceholder)}
-          className="w-full bg-[#18161d] border border-white/25 focus:border-[#f69f33] rounded-xl px-4 py-3.5 text-base text-white placeholder-[#b8afa2] outline-none transition-colors"
+          className="w-full bg-[#0b1024] border border-[#f4efe4]/20 focus:border-[#f69f33] rounded-xl px-4 py-3.5 text-base text-[#f4efe4] placeholder-[#98a2b8] outline-none transition-colors"
         />
       </div>
       <div>
@@ -278,7 +314,7 @@ function ContactFormInline() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t(UI_COPY.form.emailPlaceholder)}
-          className="w-full bg-[#18161d] border border-white/25 focus:border-[#f69f33] rounded-xl px-4 py-3.5 text-base text-white placeholder-[#b8afa2] outline-none transition-colors"
+          className="w-full bg-[#0b1024] border border-[#f4efe4]/20 focus:border-[#f69f33] rounded-xl px-4 py-3.5 text-base text-[#f4efe4] placeholder-[#98a2b8] outline-none transition-colors"
         />
       </div>
       <div>
@@ -288,14 +324,14 @@ function ContactFormInline() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={t(UI_COPY.form.messagePlaceholder)}
-          className="w-full bg-[#18161d] border border-white/25 focus:border-[#f69f33] rounded-xl px-4 py-3.5 text-base text-white placeholder-[#b8afa2] outline-none transition-colors resize-none"
+          className="w-full bg-[#0b1024] border border-[#f4efe4]/20 focus:border-[#f69f33] rounded-xl px-4 py-3.5 text-base text-[#f4efe4] placeholder-[#98a2b8] outline-none transition-colors resize-none"
         />
       </div>
 
-      <div className="pt-4 flex flex-col items-center gap-3">
+      <div className="pt-4 flex flex-col items-center gap-3.5">
         <button
           type="submit"
-          className="inline-flex items-center gap-2.5 px-10 py-4 rounded-full bg-gradient-to-r from-[#f69f33] to-[#dd5e20] text-[#0d0b0e] font-semibold text-sm hover:brightness-110 transition-all shadow-[0_12px_35px_rgba(246,159,51,0.28)]"
+          className="pellucid-pill-gradient w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-10 py-4 rounded-full font-tech text-xs sm:text-sm tracking-[0.18em] uppercase font-semibold"
         >
           <Mail size={16} />
           <span>{t(UI_COPY.actions.sendMessage)}</span>

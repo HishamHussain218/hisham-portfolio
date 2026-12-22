@@ -51,14 +51,14 @@ function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0d0b0e] text-white relative">
+    <div className="min-h-screen flex flex-col bg-[#02030a] text-[#f4efe4] relative">
       <Preloader />
       <CustomCursor />
       <WebGLBackground intensity={isHomeOrProjects ? 'hero' : 'subtle'} />
       <Navbar />
 
       <main className="flex-1">
-        <Suspense fallback={<div className="min-h-screen bg-[#0d0b0e]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-[#02030a]" />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />

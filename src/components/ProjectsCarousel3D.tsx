@@ -315,6 +315,45 @@ export function ProjectsCarousel3D({
         fullHeight ? 'h-[calc(100svh-82px)] min-h-[580px] max-h-[920px] py-6 sm:py-8' : 'py-14 sm:py-20'
       }`}
     >
+      {/* Pellucid-style Gold Horizontal Timeline Stepper */}
+      <div className="relative z-20 w-full max-w-[960px] mx-auto px-[6%] mb-6 sm:mb-8">
+        <div className="relative flex items-center justify-between pt-1 pb-3">
+          {/* Thin gold horizontal track */}
+          <div
+            aria-hidden="true"
+            className="absolute left-4 right-4 top-[11px] h-[1px] bg-gradient-to-r from-[#f69f33]/15 via-[#f69f33]/55 to-[#f69f33]/15"
+          />
+          {PROJECTS.map((proj, idx) => {
+            const isActive = idx === activeIdx;
+            return (
+              <button
+                key={proj.slug}
+                type="button"
+                onClick={() => setSlide(idx)}
+                className="relative z-10 flex flex-col items-center gap-2 group px-1 sm:px-2"
+              >
+                <span
+                  className={`w-3 h-3 rounded-full transition-all duration-300 flex items-center justify-center ${
+                    isActive
+                      ? 'bg-[#ffc369] scale-125 shadow-[0_0_14px_rgba(246,159,51,0.95)]'
+                      : 'bg-[#02030a] border border-[#f69f33]/45 group-hover:border-[#ffc369] group-hover:scale-110'
+                  }`}
+                />
+                <span
+                  className={`font-tech text-[10px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'text-[#f4efe4] font-semibold'
+                      : 'text-[#8f8f8f] group-hover:text-[#f2af71]'
+                  } ${idx > 0 && idx < PROJECTS.length - 1 ? 'hidden sm:inline-block' : ''}`}
+                >
+                  {t(proj.name)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Top Center: Active Project Title + Short Label */}
       <div className="relative z-20 text-center px-[6%] max-w-3xl">
         <TitleTag className="heading-a text-[30px] sm:text-[48px] md:text-[56px] text-white tracking-[-0.01em] leading-none">

@@ -20,100 +20,137 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.z = 7.2;
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 7.4;
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const group = new THREE.Group();
-    scene.add(group);
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
 
-    // Core spinning octahedral crystal prism (homage to Midwam's spinning motif)
-    const coreGeo = new THREE.OctahedronGeometry(1.15, 0);
-    const coreMat = new THREE.MeshBasicMaterial({
+    // 1. Split Faceted Crystal (Ice-Blue left half + Warm Gold/Amber right half)
+    const crystalGroup = new THREE.Group();
+    const isHero = intensity === 'hero';
+    const crystalGeo = new THREE.OctahedronGeometry(1.12, 1);
+
+    const leftMat = new THREE.MeshBasicMaterial({
+      color: 0xd2e9ff,
+      wireframe: true,
+      transparent: true,
+      opacity: isHero ? 0.42 : 0.14,
+    });
+    const leftCrystal = new THREE.Mesh(crystalGeo, leftMat);
+    leftCrystal.scale.set(0.82, 1.38, 0.82);
+    leftCrystal.position.x = -0.14;
+    crystalGroup.add(leftCrystal);
+
+    const rightMat = new THREE.MeshBasicMaterial({
       color: 0xf69f33,
       wireframe: true,
       transparent: true,
-      opacity: intensity === 'hero' ? 0.42 : 0.16,
+      opacity: isHero ? 0.46 : 0.15,
     });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    coreMesh.scale.set(0.9, 1.35, 0.9);
-    group.add(coreMesh);
+    const rightCrystal = new THREE.Mesh(crystalGeo, rightMat);
+    rightCrystal.scale.set(0.82, 1.38, 0.82);
+    rightCrystal.position.x = 0.14;
+    rightCrystal.rotation.y = Math.PI / 5;
+    crystalGroup.add(rightCrystal);
 
-    // Inner violet aura octahedron
-    const innerGeo = new THREE.OctahedronGeometry(0.72, 1);
-    const innerMat = new THREE.MeshBasicMaterial({
-      color: 0x4c09ff,
+    // Inner violet/indigo core aura
+    const coreGeo = new THREE.OctahedronGeometry(0.62, 0);
+    const coreMat = new THREE.MeshBasicMaterial({
+      color: 0x7875ff,
       wireframe: true,
       transparent: true,
-      opacity: intensity === 'hero' ? 0.34 : 0.12,
+      opacity: isHero ? 0.35 : 0.1,
     });
-    const innerMesh = new THREE.Mesh(innerGeo, innerMat);
-    group.add(innerMesh);
+    const coreCrystal = new THREE.Mesh(coreGeo, coreMat);
+    coreCrystal.scale.set(0.85, 1.4, 0.85);
+    crystalGroup.add(coreCrystal);
 
-    // Orbital ring 1 (Amber Gold)
-    const ring1Geo = new THREE.TorusGeometry(2.15, 0.012, 8, 72);
-    const ring1Mat = new THREE.MeshBasicMaterial({
+    // Concentric glowing ripple rings beneath the crystal
+    const ripple1Geo = new THREE.TorusGeometry(1.55, 0.009, 8, 72);
+    const ripple1Mat = new THREE.MeshBasicMaterial({
+      color: 0xd2e9ff,
+      transparent: true,
+      opacity: isHero ? 0.38 : 0.12,
+    });
+    const ripple1 = new THREE.Mesh(ripple1Geo, ripple1Mat);
+    ripple1.rotation.x = Math.PI / 2.15;
+    ripple1.position.y = -1.65;
+    crystalGroup.add(ripple1);
+
+    const ripple2Geo = new THREE.TorusGeometry(2.25, 0.007, 8, 72);
+    const ripple2Mat = new THREE.MeshBasicMaterial({
+      color: 0xf69f33,
+      transparent: true,
+      opacity: isHero ? 0.3 : 0.1,
+    });
+    const ripple2 = new THREE.Mesh(ripple2Geo, ripple2Mat);
+    ripple2.rotation.x = Math.PI / 2.15;
+    ripple2.position.y = -1.65;
+    crystalGroup.add(ripple2);
+
+    // Subtle orbital halo
+    const haloGeo = new THREE.TorusGeometry(2.05, 0.008, 8, 72);
+    const haloMat = new THREE.MeshBasicMaterial({
       color: 0xf2af71,
       transparent: true,
-      opacity: intensity === 'hero' ? 0.52 : 0.18,
+      opacity: isHero ? 0.36 : 0.12,
     });
-    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-    ring1.rotation.x = Math.PI / 2.6;
-    ring1.rotation.y = Math.PI / 7;
-    group.add(ring1);
+    const halo = new THREE.Mesh(haloGeo, haloMat);
+    halo.rotation.x = Math.PI / 2.7;
+    halo.rotation.y = Math.PI / 6;
+    crystalGroup.add(halo);
 
-    // Orbital ring 2 (Electric Indigo)
-    const ring2Geo = new THREE.TorusGeometry(2.65, 0.009, 8, 72);
-    const ring2Mat = new THREE.MeshBasicMaterial({
-      color: 0x7875ff,
-      transparent: true,
-      opacity: intensity === 'hero' ? 0.38 : 0.14,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.x = -Math.PI / 2.9;
-    ring2.rotation.y = -Math.PI / 5;
-    group.add(ring2);
+    rootGroup.add(crystalGroup);
 
-    // Light streaks / floating particles
-    const particleCount = 130;
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
+    // 2. Nocturnal Starfield + Diagonal Milky Way Band
+    const starCount = 320;
+    const positions = new Float32Array(starCount * 3);
+    const colors = new Float32Array(starCount * 3);
+    const ice = new THREE.Color(0xd2e9ff);
+    const cream = new THREE.Color(0xf4efe4);
     const amber = new THREE.Color(0xf69f33);
-    const gold = new THREE.Color(0xffc369);
-    const violet = new THREE.Color(0x4c09ff);
 
-    for (let i = 0; i < particleCount; i++) {
-      const radius = 1.8 + Math.random() * 4.5;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = (Math.random() - 0.5) * Math.PI;
-      positions[i * 3] = radius * Math.cos(theta) * Math.cos(phi);
-      positions[i * 3 + 1] = radius * Math.sin(phi) * 0.85;
-      positions[i * 3 + 2] = radius * Math.sin(theta) * Math.cos(phi);
+    for (let i = 0; i < starCount; i++) {
+      // Mix wide cosmic stars with a diagonal Milky Way cluster
+      const inBand = i < 180;
+      if (inBand) {
+        const t = (Math.random() - 0.5) * 14;
+        const spread = (Math.random() - 0.5) * 2.6;
+        positions[i * 3] = t + spread * 0.6;
+        positions[i * 3 + 1] = t * 0.55 + spread;
+        positions[i * 3 + 2] = -2 - Math.random() * 6;
+      } else {
+        positions[i * 3] = (Math.random() - 0.5) * 16;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+        positions[i * 3 + 2] = -1 - Math.random() * 7;
+      }
 
       const pick = Math.random();
-      const c = pick < 0.55 ? amber : pick < 0.8 ? gold : violet;
+      const c = pick < 0.52 ? ice : pick < 0.82 ? cream : amber;
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
     }
 
-    const particlesGeo = new THREE.BufferGeometry();
-    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const starsGeo = new THREE.BufferGeometry();
+    starsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    starsGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-    const particlesMat = new THREE.PointsMaterial({
-      size: intensity === 'hero' ? 0.042 : 0.028,
+    const starsMat = new THREE.PointsMaterial({
+      size: isHero ? 0.042 : 0.028,
       vertexColors: true,
       transparent: true,
-      opacity: intensity === 'hero' ? 0.78 : 0.35,
+      opacity: isHero ? 0.82 : 0.4,
       blending: THREE.AdditiveBlending,
     });
-    const particles = new THREE.Points(particlesGeo, particlesMat);
-    group.add(particles);
+    const stars = new THREE.Points(starsGeo, starsMat);
+    rootGroup.add(stars);
 
     let targetMouseX = 0;
     let targetMouseY = 0;
@@ -121,8 +158,8 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     let currentY = 0;
 
     const onPointerMove = (e: PointerEvent) => {
-      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.7;
-      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 0.45;
     };
 
     const onResize = () => {
@@ -141,24 +178,33 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     const animate = () => {
       if (!document.hidden) {
         const elapsed = clock.getElapsedTime();
-        const scrollFactor = Math.min(window.scrollY / (window.innerHeight * 2), 1);
+        const scrollFactor = Math.min(window.scrollY / (window.innerHeight * 1.8), 1);
 
-        currentX += (targetMouseX - currentX) * 0.04;
-        currentY += (targetMouseY - currentY) * 0.04;
+        currentX += (targetMouseX - currentX) * 0.045;
+        currentY += (targetMouseY - currentY) * 0.045;
 
-        coreMesh.rotation.y = elapsed * 0.32 + scrollFactor * 1.4;
-        coreMesh.rotation.z = Math.sin(elapsed * 0.4) * 0.14;
+        // Gentle split breathing between the ice-blue and amber crystal halves
+        const splitOffset = 0.14 + Math.sin(elapsed * 0.7) * 0.05 + Math.abs(currentX) * 0.25;
+        leftCrystal.position.x = -splitOffset;
+        rightCrystal.position.x = splitOffset;
 
-        innerMesh.rotation.y = -elapsed * 0.48;
-        innerMesh.rotation.x = elapsed * 0.22;
+        leftCrystal.rotation.y = elapsed * 0.22 + scrollFactor * 1.1;
+        rightCrystal.rotation.y = -elapsed * 0.22 + Math.PI / 5 - scrollFactor * 1.1;
+        coreCrystal.rotation.y = elapsed * 0.4;
+        coreCrystal.rotation.x = Math.sin(elapsed * 0.35) * 0.18;
 
-        ring1.rotation.z = elapsed * 0.18;
-        ring2.rotation.z = -elapsed * 0.14;
-        particles.rotation.y = elapsed * 0.07;
+        halo.rotation.z = elapsed * 0.14;
+        ripple1.scale.setScalar(1 + Math.sin(elapsed * 1.1) * 0.04);
+        ripple2.scale.setScalar(1 + Math.cos(elapsed * 0.9) * 0.04);
 
-        group.rotation.y = currentX * 0.5;
-        group.rotation.x = currentY * 0.4;
-        group.position.y = -scrollFactor * 0.9;
+        stars.rotation.y = elapsed * 0.018;
+
+        // Position crystal cleanly on right/center on desktop so top-left text is clear
+        const desktopShift = window.innerWidth >= 768 ? 1.05 * (1 - scrollFactor) : 0;
+        crystalGroup.position.x = desktopShift;
+        crystalGroup.position.y = -0.15 - scrollFactor * 0.85;
+        crystalGroup.rotation.y = currentX * 0.45;
+        crystalGroup.rotation.x = currentY * 0.35;
 
         renderer?.render(scene, camera);
       }
@@ -171,16 +217,19 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
+      crystalGeo.dispose();
+      leftMat.dispose();
+      rightMat.dispose();
       coreGeo.dispose();
       coreMat.dispose();
-      innerGeo.dispose();
-      innerMat.dispose();
-      ring1Geo.dispose();
-      ring1Mat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
-      particlesGeo.dispose();
-      particlesMat.dispose();
+      ripple1Geo.dispose();
+      ripple1Mat.dispose();
+      ripple2Geo.dispose();
+      ripple2Mat.dispose();
+      haloGeo.dispose();
+      haloMat.dispose();
+      starsGeo.dispose();
+      starsMat.dispose();
       renderer?.dispose();
       if (renderer?.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
@@ -194,14 +243,14 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       aria-hidden="true"
     >
-      {/* Ambient radial amber + violet glow behind WebGL geometry (no heavy CSS blur filter) */}
+      {/* Subtle nocturnal cosmic glow (ice-blue + warm amber, zero heavy CSS blur filter) */}
       <div
-        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] max-w-[960px] h-[80vw] max-h-[960px] rounded-full transition-opacity duration-700 ${
-          intensity === 'hero' ? 'opacity-45' : 'opacity-20'
+        className={`absolute inset-0 transition-opacity duration-700 ${
+          intensity === 'hero' ? 'opacity-80' : 'opacity-35'
         }`}
         style={{
           background:
-            'radial-gradient(circle, rgba(246,159,51,0.28) 0%, rgba(76,9,255,0.2) 38%, rgba(13,11,14,0) 70%)',
+            'radial-gradient(ellipse 55% 50% at 62% 50%, rgba(210,233,255,0.09) 0%, rgba(246,159,51,0.08) 38%, rgba(2,3,10,0) 75%)',
         }}
       />
     </div>

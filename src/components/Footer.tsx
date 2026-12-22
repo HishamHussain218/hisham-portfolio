@@ -20,7 +20,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative z-10 bg-black/85 backdrop-blur-sm">
+    <footer className="relative z-10 bg-[#02030a]/95">
       <div className="hairline-h w-full" />
       <div className="max-w-[1440px] mx-auto px-[6%] md:px-[8%] py-12">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
