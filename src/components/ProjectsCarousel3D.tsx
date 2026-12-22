@@ -7,73 +7,6 @@ import { PROJECTS, UI_COPY } from '../data/portfolioData';
 import type { ProjectData } from '../types/portfolio';
 import { RequestToViewModal } from './RequestToViewModal';
 
-interface ProjectTextureSpec {
-  slug: string;
-  kind: 'mobile' | 'desktop';
-  fallbackScreens: [string, string, string];
-  glowPrimary: string;
-  glowSecondary: string;
-  bgTop: string;
-  bgBottom: string;
-}
-
-const PROJECT_SPECS: Record<string, ProjectTextureSpec> = {
-  'fi-el-sekka': {
-    slug: 'fi-el-sekka',
-    kind: 'mobile',
-    fallbackScreens: ['/projects/fi-el-sekka/1.jpg', '/projects/fi-el-sekka/2.jpg', '/projects/fi-el-sekka/3.jpg'],
-    glowPrimary: 'rgba(217, 249, 43, 0.45)',
-    glowSecondary: 'rgba(56, 189, 248, 0.28)',
-    bgTop: '#243010',
-    bgBottom: '#101812',
-  },
-  foubee: {
-    slug: 'foubee',
-    kind: 'mobile',
-    fallbackScreens: ['/projects/foubee/1.jpg', '/projects/foubee/2.jpg', '/projects/foubee/3.jpg'],
-    glowPrimary: 'rgba(59, 130, 246, 0.5)',
-    glowSecondary: 'rgba(249, 115, 22, 0.42)',
-    bgTop: '#162d66',
-    bgBottom: '#1e1b4b',
-  },
-  foxus: {
-    slug: 'foxus',
-    kind: 'mobile',
-    fallbackScreens: ['/projects/foxus/1.jpg', '/projects/foxus/2.jpg', '/projects/foxus/3.jpg'],
-    glowPrimary: 'rgba(249, 115, 22, 0.5)',
-    glowSecondary: 'rgba(59, 130, 246, 0.34)',
-    bgTop: '#4a1d0b',
-    bgBottom: '#1c1229',
-  },
-  tamayyoz: {
-    slug: 'tamayyoz',
-    kind: 'desktop',
-    fallbackScreens: ['/projects/tamayyoz/1.jpg', '/projects/tamayyoz/2.jpg', '/projects/tamayyoz/3.jpg'],
-    glowPrimary: 'rgba(250, 204, 21, 0.44)',
-    glowSecondary: 'rgba(139, 92, 246, 0.32)',
-    bgTop: '#3a2e0b',
-    bgBottom: '#18142b',
-  },
-  'b2-souq': {
-    slug: 'b2-souq',
-    kind: 'desktop',
-    fallbackScreens: ['/projects/b2-souq/1.png', '/projects/b2-souq/2.png', '/projects/b2-souq/3.png'],
-    glowPrimary: 'rgba(37, 99, 235, 0.54)',
-    glowSecondary: 'rgba(250, 204, 21, 0.36)',
-    bgTop: '#102a6b',
-    bgBottom: '#0f172a',
-  },
-  'solutions-castle': {
-    slug: 'solutions-castle',
-    kind: 'desktop',
-    fallbackScreens: ['/assets/projects/solutions-castle/1.png', '/assets/projects/solutions-castle/2.png', '/assets/projects/solutions-castle/3.png'],
-    glowPrimary: 'rgba(14, 165, 233, 0.48)',
-    glowSecondary: 'rgba(245, 158, 11, 0.34)',
-    bgTop: '#0d2240',
-    bgBottom: '#111827',
-  },
-};
-
 // World-space concave cylinder warp: every card bends continuously along one shared cylinder
 const VERTEX_SHADER = `
   varying vec2 vUv;
@@ -107,7 +40,6 @@ const FRAGMENT_SHADER = `
     float alphaMask = 1.0 - smoothstep(-0.004, 0.004, dist);
     if (alphaMask < 0.01) discard;
 
-    // Horizontal RGB chromatic aberration (zero at center, vivid on off-center cards)
     vec4 centerSample = texture2D(uTexture, clamp(vUv, 0.001, 0.999));
     float r = texture2D(uTexture, clamp(vUv + vec2(-uChromatic, 0.0), 0.001, 0.999)).r;
     float g = centerSample.g;
@@ -120,248 +52,6 @@ const FRAGMENT_SHADER = `
     gl_FragColor = vec4(col, texAlpha * uOpacity * alphaMask);
   }
 `;
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
-
-function roundRectPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-function drawCrispImage(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
-  dx: number,
-  dy: number,
-  dw: number,
-  dh: number
-) {
-  // Progressive 50% halving avoids single-step bilinear aliasing on small UI text
-  let cur: HTMLImageElement | HTMLCanvasElement = img;
-  let cw = img.width;
-  let ch = img.height;
-
-  while (cw * 0.5 > dw * 1.25 && ch * 0.5 > dh * 1.25) {
-    const half = document.createElement('canvas');
-    half.width = Math.round(cw * 0.5);
-    half.height = Math.round(ch * 0.5);
-    const hctx = half.getContext('2d')!;
-    hctx.imageSmoothingEnabled = true;
-    hctx.imageSmoothingQuality = 'high';
-    hctx.drawImage(cur, 0, 0, half.width, half.height);
-    cur = half;
-    cw = half.width;
-    ch = half.height;
-  }
-
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(cur, dx, dy, dw, dh);
-}
-
-function drawPhoneDevice(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
-  x: number,
-  y: number,
-  w: number,
-  h: number
-) {
-  const bezel = Math.round(w * 0.042);
-  const outerR = Math.round(w * 0.145);
-  const innerR = Math.round(outerR - bezel * 0.65);
-
-  ctx.save();
-  // Deep realistic studio shadow
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
-  ctx.shadowBlur = 46;
-  ctx.shadowOffsetY = 24;
-
-  // Metallic dark-titanium chassis
-  const chassisGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-  chassisGrad.addColorStop(0, '#32323a');
-  chassisGrad.addColorStop(0.5, '#19191e');
-  chassisGrad.addColorStop(1, '#26262e');
-  roundRectPath(ctx, x, y, w, h, outerR);
-  ctx.fillStyle = chassisGrad;
-  ctx.fill();
-
-  // Crisp subtle rim highlight
-  ctx.shadowColor = 'transparent';
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-  ctx.stroke();
-
-  // Clip inner screen & draw real UI image preserving aspect ratio (cover-top)
-  const sx = x + bezel;
-  const sy = y + bezel;
-  const sw = w - bezel * 2;
-  const sh = h - bezel * 2;
-  roundRectPath(ctx, sx, sy, sw, sh, innerR);
-  ctx.clip();
-  const imgAspect = img.width / img.height;
-  const boxAspect = sw / sh;
-  let drawW = sw;
-  let drawH = sh;
-  if (imgAspect > boxAspect) {
-    drawH = sh;
-    drawW = sh * imgAspect;
-  } else {
-    drawW = sw;
-    drawH = sw / imgAspect;
-  }
-  drawCrispImage(ctx, img, sx + (sw - drawW) / 2, sy, drawW, drawH);
-
-  // Subtle screen glass reflection
-  const sheen = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
-  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
-  sheen.addColorStop(0.35, 'rgba(255, 255, 255, 0)');
-  sheen.addColorStop(1, 'rgba(0, 0, 0, 0.08)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(sx, sy, sw, sh);
-  ctx.restore();
-}
-
-function drawWebFrame(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
-  x: number,
-  y: number,
-  w: number,
-  h: number
-) {
-  const bezel = 10;
-  const outerR = 20;
-  const innerR = 12;
-
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-  ctx.shadowBlur = 48;
-  ctx.shadowOffsetY = 24;
-
-  const frameGrad = ctx.createLinearGradient(x, y, x, y + h);
-  frameGrad.addColorStop(0, '#2c2c34');
-  frameGrad.addColorStop(1, '#141418');
-  roundRectPath(ctx, x, y, w, h, outerR);
-  ctx.fillStyle = frameGrad;
-  ctx.fill();
-
-  ctx.shadowColor = 'transparent';
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-  ctx.stroke();
-
-  const sx = x + bezel;
-  const sy = y + bezel;
-  const sw = w - bezel * 2;
-  const sh = h - bezel * 2;
-  roundRectPath(ctx, sx, sy, sw, sh, innerR);
-  ctx.clip();
-
-  // Draw crisp top-aligned web screenshot
-  const imgAspect = img.width / img.height;
-  const boxAspect = sw / sh;
-  let drawW = sw;
-  let drawH = sh;
-  if (imgAspect > boxAspect) {
-    drawH = sh;
-    drawW = sh * imgAspect;
-  } else {
-    drawW = sw;
-    drawH = sw / imgAspect;
-  }
-  drawCrispImage(ctx, img, sx + (sw - drawW) / 2, sy, drawW, drawH);
-  ctx.restore();
-}
-
-async function loadFirstAvailable(candidates: string[]): Promise<HTMLImageElement | null> {
-  for (const src of candidates) {
-    try {
-      return await loadImage(src);
-    } catch {
-      // try next candidate
-    }
-  }
-  return null;
-}
-
-async function buildProjectCardCanvas(slug: string): Promise<HTMLCanvasElement> {
-  const spec = PROJECT_SPECS[slug] ?? PROJECT_SPECS['fi-el-sekka'];
-  const W = 3200;
-  const H = 2080;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d')!;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
-  const imgs = (
-    await Promise.all(
-      [1, 2, 3].map((n, idx) =>
-        loadFirstAvailable([
-          `/assets/projects/${slug}/${n}.jpg`,
-          `/assets/projects/${slug}/${n}.png`,
-          `/assets/projects/${slug}/${n}.webp`,
-          spec.fallbackScreens[idx],
-        ])
-      )
-    )
-  ).filter((im): im is HTMLImageElement => im !== null);
-
-  ctx.clearRect(0, 0, W, H);
-
-  if (spec.kind === 'mobile' && imgs.length >= 3) {
-    const sideW = 740;
-    const sideH = 1610;
-    const centerW = 840;
-    const centerH = 1830;
-
-    drawPhoneDevice(ctx, imgs[0], 180, 290, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[2], W - 180 - sideW, 290, sideW, sideH);
-    drawPhoneDevice(ctx, imgs[1], (W - centerW) / 2, 120, centerW, centerH);
-  } else if (imgs[0]) {
-    const mainW = 2960;
-    const mainH = 1940;
-    drawWebFrame(ctx, imgs[0], (W - mainW) / 2, 70, mainW, mainH);
-  } else {
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    roundRectPath(ctx, (W - 2600) / 2, 160, 2600, 1760, 40);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '600 96px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(slug.replace(/-/g, ' ').toUpperCase(), W / 2, H / 2);
-    ctx.restore();
-  }
-
-  return canvas;
-}
 
 interface ProjectsCarousel3DProps {
   headingAs?: 'h1' | 'h2';
@@ -434,28 +124,15 @@ export function ProjectsCarousel3D({
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const planeAspect = 1600 / 1040;
-    const planeW = 3.65;
+    const planeAspect = 1920 / 1248;
+    const planeW = 3.7;
     const planeH = planeW / planeAspect;
     const geo = new THREE.PlaneGeometry(planeW, planeH, 32, 12);
 
+    const loader = new THREE.TextureLoader();
     const meshes: THREE.Mesh[] = [];
     const materials: THREE.ShaderMaterial[] = [];
     let disposed = false;
-
-    const loadTextureForSlide = (slug: string, mat: THREE.ShaderMaterial) => {
-      buildProjectCardCanvas(slug).then((cardCanvas) => {
-        if (disposed) return;
-        const tex = new THREE.CanvasTexture(cardCanvas);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(16, renderer?.capabilities.getMaxAnisotropy() || 8);
-        tex.generateMipmaps = false;
-        tex.minFilter = THREE.LinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.needsUpdate = true;
-        mat.uniforms.uTexture.value = tex;
-      });
-    };
 
     PROJECTS.forEach((proj, idx) => {
       const mat = new THREE.ShaderMaterial({
@@ -473,14 +150,18 @@ export function ProjectsCarousel3D({
         },
       });
 
-      // Load active + immediate neighbors immediately; stagger the rest for fast initial render
-      if (idx <= 1 || idx === total - 1) {
-        loadTextureForSlide(proj.slug, mat);
-      } else {
-        window.setTimeout(() => {
-          if (!disposed) loadTextureForSlide(proj.slug, mat);
-        }, 250 + idx * 80);
-      }
+      // Load pre-rendered sharp 1920x1248 PNG directly into WebGL texture
+      loader.load(`/assets/cards/${proj.slug}.png`, (tex) => {
+        if (disposed) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(16, renderer?.capabilities.getMaxAnisotropy() || 8);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        mat.uniforms.uTexture.value = tex;
+      });
 
       const mesh = new THREE.Mesh(geo, mat);
       mesh.userData = { index: idx };
@@ -633,7 +314,7 @@ export function ProjectsCarousel3D({
         />
       </div>
 
-      {/* Bottom: Frosted Glass Pills + Subtle Prev/Next & 01 / 05 Counter */}
+      {/* Bottom: Frosted Glass Pills + Subtle Prev/Next & 01 / 06 Counter */}
       <div className="relative z-20 flex flex-col items-center gap-4 px-[6%]">
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <Link
