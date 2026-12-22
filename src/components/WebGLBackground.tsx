@@ -23,7 +23,7 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.z = 7.2;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
@@ -55,7 +55,7 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     group.add(innerMesh);
 
     // Orbital ring 1 (Amber Gold)
-    const ring1Geo = new THREE.TorusGeometry(2.15, 0.012, 12, 120);
+    const ring1Geo = new THREE.TorusGeometry(2.15, 0.012, 8, 72);
     const ring1Mat = new THREE.MeshBasicMaterial({
       color: 0xf2af71,
       transparent: true,
@@ -67,7 +67,7 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
     group.add(ring1);
 
     // Orbital ring 2 (Electric Indigo)
-    const ring2Geo = new THREE.TorusGeometry(2.65, 0.009, 12, 120);
+    const ring2Geo = new THREE.TorusGeometry(2.65, 0.009, 8, 72);
     const ring2Mat = new THREE.MeshBasicMaterial({
       color: 0x7875ff,
       transparent: true,
@@ -194,14 +194,14 @@ export function WebGLBackground({ intensity = 'hero' }: WebGLBackgroundProps) {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       aria-hidden="true"
     >
-      {/* Ambient radial amber + violet glow behind WebGL geometry */}
+      {/* Ambient radial amber + violet glow behind WebGL geometry (no heavy CSS blur filter) */}
       <div
-        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[820px] h-[70vw] max-h-[820px] rounded-full blur-[130px] transition-opacity duration-700 ${
-          intensity === 'hero' ? 'opacity-35' : 'opacity-15'
+        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] max-w-[960px] h-[80vw] max-h-[960px] rounded-full transition-opacity duration-700 ${
+          intensity === 'hero' ? 'opacity-45' : 'opacity-20'
         }`}
         style={{
           background:
-            'radial-gradient(circle, rgba(246,159,51,0.34) 0%, rgba(76,9,255,0.28) 48%, rgba(13,11,14,0) 75%)',
+            'radial-gradient(circle, rgba(246,159,51,0.28) 0%, rgba(76,9,255,0.2) 38%, rgba(13,11,14,0) 70%)',
         }}
       />
     </div>

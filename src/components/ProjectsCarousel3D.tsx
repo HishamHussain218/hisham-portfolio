@@ -69,8 +69,13 @@ export function ProjectsCarousel3D({
   const stageRef = useRef<HTMLDivElement>(null);
   const targetIdxRef = useRef(0);
   const currentIdxRef = useRef(0);
+  const needsRenderRef = useRef(true);
   const isRTLRef = useRef(isRTL);
   isRTLRef.current = isRTL;
+
+  useEffect(() => {
+    needsRenderRef.current = true;
+  }, [isRTL]);
 
   const total = PROJECTS.length;
   const active = PROJECTS[activeIdx];
@@ -127,12 +132,13 @@ export function ProjectsCarousel3D({
     const planeAspect = 1920 / 1248;
     const planeW = 3.7;
     const planeH = planeW / planeAspect;
-    const geo = new THREE.PlaneGeometry(planeW, planeH, 32, 12);
+    const geo = new THREE.PlaneGeometry(planeW, planeH, 24, 1);
 
     const loader = new THREE.TextureLoader();
     const meshes: THREE.Mesh[] = [];
     const materials: THREE.ShaderMaterial[] = [];
     let disposed = false;
+    needsRenderRef.current = true;
 
     PROJECTS.forEach((proj, idx) => {
       const mat = new THREE.ShaderMaterial({
@@ -161,6 +167,7 @@ export function ProjectsCarousel3D({
         tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
         mat.uniforms.uTexture.value = tex;
+        needsRenderRef.current = true;
       });
 
       const mesh = new THREE.Mesh(geo, mat);
@@ -217,6 +224,7 @@ export function ProjectsCarousel3D({
       camera.fov = w < 640 ? 48 : 40;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      needsRenderRef.current = true;
     };
     onResize();
     window.addEventListener('resize', onResize);
@@ -225,6 +233,7 @@ export function ProjectsCarousel3D({
     const observer = new IntersectionObserver(
       (entries) => {
         isInView = entries[0]?.isIntersecting ?? true;
+        if (isInView) needsRenderRef.current = true;
       },
       { threshold: 0.05 }
     );
@@ -233,36 +242,46 @@ export function ProjectsCarousel3D({
     let rafId = 0;
     const animate = () => {
       if (isInView && !document.hidden) {
-        activeIdxRef.current = ((Math.round(targetIdxRef.current) % total) + total) % total;
-        currentIdxRef.current += (targetIdxRef.current - currentIdxRef.current) * 0.08;
+        const delta = targetIdxRef.current - currentIdxRef.current;
+        const isMoving = Math.abs(delta) > 0.0005;
 
-        const isMobile = (container.clientWidth || window.innerWidth) < 640;
-        const spacingX = isMobile ? 3.8 : 4.25;
+        if (isMoving || needsRenderRef.current) {
+          activeIdxRef.current = ((Math.round(targetIdxRef.current) % total) + total) % total;
+          if (isMoving) {
+            currentIdxRef.current += delta * 0.1;
+          } else {
+            currentIdxRef.current = targetIdxRef.current;
+          }
 
-        meshes.forEach((mesh, i) => {
-          let diff = i - currentIdxRef.current;
-          while (diff > total / 2) diff -= total;
-          while (diff < -total / 2) diff += total;
+          const isMobile = (container.clientWidth || window.innerWidth) < 640;
+          const spacingX = isMobile ? 3.8 : 4.25;
 
-          const dir = isRTLRef.current ? -diff : diff;
-          const absDiff = Math.abs(diff);
+          meshes.forEach((mesh, i) => {
+            let diff = i - currentIdxRef.current;
+            while (diff > total / 2) diff -= total;
+            while (diff < -total / 2) diff += total;
 
-          mesh.position.x = dir * spacingX;
-          mesh.position.z = 0;
-          mesh.position.y = 0;
+            const dir = isRTLRef.current ? -diff : diff;
+            const absDiff = Math.abs(diff);
 
-          const mat = materials[i];
-          mat.uniforms.uOpacity.value = isMobile
-            ? Math.max(0, 1 - absDiff * 1.15)
-            : absDiff > 1.75
-            ? 0
-            : Math.max(0, 1 - absDiff * 0.35);
+            mesh.position.x = dir * spacingX;
+            mesh.position.z = 0;
+            mesh.position.y = 0;
 
-          mat.uniforms.uBrightness.value = Math.max(0.45, 1 - absDiff * 0.48);
-          mat.uniforms.uChromatic.value = Math.min(0.022, absDiff * 0.017);
-        });
+            const mat = materials[i];
+            mat.uniforms.uOpacity.value = isMobile
+              ? Math.max(0, 1 - absDiff * 1.15)
+              : absDiff > 1.75
+              ? 0
+              : Math.max(0, 1 - absDiff * 0.35);
 
-        renderer?.render(scene, camera);
+            mat.uniforms.uBrightness.value = Math.max(0.45, 1 - absDiff * 0.48);
+            mat.uniforms.uChromatic.value = Math.min(0.022, absDiff * 0.017);
+          });
+
+          renderer?.render(scene, camera);
+          needsRenderRef.current = false;
+        }
       }
       rafId = requestAnimationFrame(animate);
     };

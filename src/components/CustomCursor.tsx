@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 export function CustomCursor() {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const outerRef = useRef<HTMLDivElement>(null);
+  const ring1Ref = useRef<HTMLDivElement>(null);
+  const ring2Ref = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const isFinePointer = window.matchMedia('(pointer: fine)').matches;
@@ -18,23 +19,27 @@ export function CustomCursor() {
     let mouseY = window.innerHeight / 2;
     let ringX = mouseX;
     let ringY = mouseY;
+    let isVisible = false;
+    let isExpanded = false;
     let rafId = 0;
 
-    const onMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!visible) setVisible(true);
-
-      const target = e.target as HTMLElement | null;
-      const interactive = target?.closest('a, button, input, textarea, [data-cursor="expand"]');
-      setExpanded(Boolean(interactive));
+    const applyExpanded = (next: boolean) => {
+      if (isExpanded === next) return;
+      isExpanded = next;
+      const scale = next ? 'scale(1.38)' : 'scale(1)';
+      if (ring1Ref.current) {
+        ring1Ref.current.style.transform = scale;
+        ring1Ref.current.style.borderColor = next ? '#ffc369' : 'rgba(246, 159, 51, 0.75)';
+        ring1Ref.current.style.backgroundColor = next ? 'rgba(246, 159, 51, 0.1)' : 'transparent';
+      }
+      if (ring2Ref.current) {
+        ring2Ref.current.style.transform = next ? 'scale(1.25)' : 'scale(1)';
+      }
     };
 
-    const onLeave = () => setVisible(false);
-
     const tick = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
+      ringX += (mouseX - ringX) * 0.2;
+      ringY += (mouseY - ringY) * 0.2;
 
       if (outerRef.current) {
         outerRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
@@ -42,49 +47,71 @@ export function CustomCursor() {
       if (innerRef.current) {
         innerRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
       }
-      rafId = window.requestAnimationFrame(tick);
+
+      if (Math.abs(mouseX - ringX) > 0.15 || Math.abs(mouseY - ringY) > 0.15) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onMove = (e: MouseEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!isVisible) {
+        isVisible = true;
+        if (wrapperRef.current) wrapperRef.current.style.opacity = '1';
+      }
+      const target = e.target as HTMLElement | null;
+      applyExpanded(Boolean(target?.closest('a, button, input, textarea, [data-cursor="expand"]')));
+      scheduleTick();
+    };
+
+    const onLeave = () => {
+      isVisible = false;
+      if (wrapperRef.current) wrapperRef.current.style.opacity = '0';
     };
 
     window.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('mouseleave', onLeave);
-    rafId = window.requestAnimationFrame(tick);
 
     return () => {
       document.body.classList.remove('has-custom-cursor');
       window.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseleave', onLeave);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [visible]);
+  }, []);
 
   if (!enabled) return null;
 
   return (
     <div
-      className={`pointer-events-none fixed inset-0 z-[150000] transition-opacity duration-300 ${
-        visible ? 'opacity-100' : 'opacity-0'
-      }`}
+      ref={wrapperRef}
+      className="pointer-events-none fixed inset-0 z-[150000] transition-opacity duration-300 opacity-0"
       aria-hidden="true"
     >
-      {/* Dual concentric orange rings */}
       <div
         ref={outerRef}
         className="fixed top-0 left-0 -ml-7 -mt-7 w-14 h-14 flex items-center justify-center will-change-transform"
       >
         <div
-          className={`shrink-0 rounded-full border border-[#f69f33]/75 transition-all duration-300 flex items-center justify-center ${
-            expanded ? 'w-14 h-14 border-[#ffc369] bg-[#f69f33]/10' : 'w-10 h-10'
-          }`}
+          ref={ring1Ref}
+          className="shrink-0 w-10 h-10 rounded-full border border-[#f69f33]/75 transition-[transform,border-color,background-color] duration-200 flex items-center justify-center will-change-transform"
         >
           <div
-            className={`shrink-0 rounded-full border border-[#f69f33]/35 transition-all duration-300 ${
-              expanded ? 'w-9 h-9' : 'w-7 h-7'
-            }`}
+            ref={ring2Ref}
+            className="shrink-0 w-7 h-7 rounded-full border border-[#f69f33]/35 transition-transform duration-200 will-change-transform"
           />
         </div>
       </div>
 
-      {/* Centered #f2af71 rotated diamond */}
       <div
         ref={innerRef}
         className="fixed top-0 left-0 -ml-[3px] -mt-[3px] will-change-transform"

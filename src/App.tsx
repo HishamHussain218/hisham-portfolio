@@ -29,7 +29,7 @@ function AppShell() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.05,
+      lerp: 0.1,
       smoothWheel: true,
     });
 
