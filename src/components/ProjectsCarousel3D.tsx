@@ -36,7 +36,7 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 aspectUv = vec2((vUv.x - 0.5) * uPlaneAspect, vUv.y - 0.5);
     vec2 halfSize = vec2(0.5 * uPlaneAspect, 0.5);
-    float dist = roundedBoxSDF(aspectUv, halfSize, 0.045);
+    float dist = roundedBoxSDF(aspectUv, halfSize, 0.012);
     float alphaMask = 1.0 - smoothstep(-0.004, 0.004, dist);
     if (alphaMask < 0.01) discard;
 
