@@ -97,7 +97,7 @@ export function AboutPage() {
                 className="p-8 border-b border-e border-white/[0.06] first:border-s"
               >
                 <p className="font-tech text-3xl font-semibold text-[#f69f33] tracking-wider mb-4">
-                  {pillar.value}
+                  <span dir="ltr" className="inline-block">{pillar.value}</span>
                 </p>
                 <h3 className="text-base font-semibold text-white mb-2">{t(pillar.label)}</h3>
                 <p className="text-sm text-[#8f8f8f] leading-relaxed">{t(pillar.desc)}</p>

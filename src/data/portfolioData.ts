@@ -115,7 +115,7 @@ export const UI_COPY = {
       },
     },
     {
-      value: '0 → 1',
+      value: 'A to Z',
       label: { en: 'Concept to Final UI', ar: 'من الفكرة للتصميم النهائي' },
       desc: {
         en: 'User flows, architecture, design systems, and high-fidelity interactive prototypes.',
