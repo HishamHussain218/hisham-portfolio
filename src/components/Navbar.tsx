@@ -36,7 +36,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-[100000] h-[64px] bg-gradient-to-b from-[#02030a]/90 via-[#02030a]/55 to-transparent">
+      <header className="fixed top-0 left-0 right-0 z-[100000] h-[64px] bg-[#02030a]/75 backdrop-blur-md border-b border-[#f4efe4]/[0.05]">
         <div className="h-full max-w-[1440px] mx-auto px-[5%] md:px-[6%] flex items-center justify-between">
           <Link to="/" onClick={() => setMenuOpen(false)} aria-label="Home">
             <BrandLogo size="sm" />

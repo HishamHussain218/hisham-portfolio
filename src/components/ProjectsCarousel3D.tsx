@@ -220,8 +220,17 @@ export function ProjectsCarousel3D({
       if (!renderer || !container) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || 520;
+      const isMobile = w < 640;
       camera.aspect = w / h;
-      camera.fov = w < 640 ? 48 : 40;
+      camera.fov = isMobile ? 42 : 40;
+      if (isMobile) {
+        const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const zForWidth = planeW / 0.86 / (2 * tanHalfFov * camera.aspect);
+        const zForHeight = planeH / 0.86 / (2 * tanHalfFov);
+        camera.position.z = Math.max(zForWidth, zForHeight);
+      } else {
+        camera.position.z = 6.2;
+      }
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       needsRenderRef.current = true;
@@ -312,41 +321,51 @@ export function ProjectsCarousel3D({
   return (
     <div
       className={`relative w-full flex flex-col items-center justify-between ${
-        fullHeight ? 'h-[calc(100svh-82px)] min-h-[580px] max-h-[920px] py-6 sm:py-8' : 'py-14 sm:py-20'
+        fullHeight ? 'h-[calc(100svh-82px)] min-h-[580px] max-h-[920px] py-6 sm:py-8' : 'py-6 sm:py-16'
       }`}
     >
       {/* Pellucid-style Gold Horizontal Timeline Stepper */}
-      <div className="relative z-20 w-full max-w-[960px] mx-auto px-[6%] mb-6 sm:mb-8">
-        <div className="relative flex items-center justify-between pt-1 pb-3">
-          {/* Thin gold horizontal track */}
+      <div className="relative z-20 w-full max-w-[960px] mx-auto px-[6%] mb-5 sm:mb-8">
+        <div
+          className="relative grid items-start pb-2"
+          style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
+        >
+          {/* Thin gold horizontal track aligned to exact dot center */}
           <div
             aria-hidden="true"
-            className="absolute left-4 right-4 top-[11px] h-[1px] bg-gradient-to-r from-[#f69f33]/15 via-[#f69f33]/55 to-[#f69f33]/15"
+            className="pointer-events-none absolute top-[12px] -translate-y-1/2 h-[1px] bg-gradient-to-r from-[#f69f33]/20 via-[#f69f33]/60 to-[#f69f33]/20"
+            style={{ left: `${50 / total}%`, right: `${50 / total}%` }}
           />
           {PROJECTS.map((proj, idx) => {
             const isActive = idx === activeIdx;
+            const fullName = t(proj.name);
+            const shortLabel = fullName.split(' — ')[0];
             return (
               <button
                 key={proj.slug}
                 type="button"
                 onClick={() => setSlide(idx)}
-                className="relative z-10 flex flex-col items-center gap-2 group px-1 sm:px-2"
+                aria-label={fullName}
+                aria-current={isActive ? 'step' : undefined}
+                className="relative z-10 flex flex-col items-center gap-1.5 group px-1"
               >
+                <span className="h-6 w-6 flex items-center justify-center">
+                  <span
+                    className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'bg-[#ffc369] scale-125 shadow-[0_0_14px_rgba(246,159,51,0.95)]'
+                        : 'bg-[#02030a] border border-[#f69f33]/50 group-hover:border-[#ffc369] group-hover:scale-110'
+                    }`}
+                  />
+                </span>
                 <span
-                  className={`w-3 h-3 rounded-full transition-all duration-300 flex items-center justify-center ${
-                    isActive
-                      ? 'bg-[#ffc369] scale-125 shadow-[0_0_14px_rgba(246,159,51,0.95)]'
-                      : 'bg-[#02030a] border border-[#f69f33]/45 group-hover:border-[#ffc369] group-hover:scale-110'
-                  }`}
-                />
-                <span
-                  className={`font-tech text-[10px] sm:text-[11px] tracking-[0.14em] uppercase transition-colors whitespace-nowrap ${
+                  className={`hidden sm:block font-tech text-[10px] md:text-[11px] tracking-[0.12em] uppercase transition-colors text-center truncate max-w-full ${
                     isActive
                       ? 'text-[#f4efe4] font-semibold'
                       : 'text-[#8f8f8f] group-hover:text-[#f2af71]'
-                  } ${idx > 0 && idx < PROJECTS.length - 1 ? 'hidden sm:inline-block' : ''}`}
+                  }`}
                 >
-                  {t(proj.name)}
+                  {shortLabel}
                 </span>
               </button>
             );
@@ -356,7 +375,7 @@ export function ProjectsCarousel3D({
 
       {/* Top Center: Active Project Title + Short Label */}
       <div className="relative z-20 text-center px-[6%] max-w-3xl">
-        <TitleTag className="heading-a text-[30px] sm:text-[48px] md:text-[56px] text-white tracking-[-0.01em] leading-none">
+        <TitleTag className="heading-a text-[28px] sm:text-[48px] md:text-[56px] text-white tracking-[-0.01em] leading-none">
           {t(active.name)}
         </TitleTag>
         <p className="subtitle-tech text-[11px] sm:text-[13px] text-[#ddd3c8]/75 mt-2.5 tracking-[0.06em]">
@@ -368,7 +387,7 @@ export function ProjectsCarousel3D({
       <div className="relative w-full flex-1 flex items-center justify-center my-2">
         <div
           ref={stageRef}
-          className="w-full h-[330px] sm:h-[430px] md:h-[490px] cursor-grab active:cursor-grabbing select-none"
+          className="w-full h-[270px] sm:h-[430px] md:h-[490px] cursor-grab active:cursor-grabbing select-none"
         />
       </div>
 

@@ -144,7 +144,7 @@ export function HomePage() {
       </section>
 
       {/* ═══ 2. SELECTED WORKS — GOLD TIMELINE STEPPER + 3D CURVED CAROUSEL ═══ */}
-      <section id="works-section" className="relative py-20 sm:py-24 overflow-hidden">
+      <section id="works-section" className="relative py-16 sm:py-24 scroll-mt-16 overflow-hidden">
         <div className="text-center mb-6 px-[6%] gsap-reveal">
           <span className="font-tech text-[11px] tracking-[0.26em] uppercase text-[#d2e9ff]/75 block mb-2">
             {t(UI_COPY.home.featuredHeading)}
